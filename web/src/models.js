@@ -1,8 +1,8 @@
 // Karakterler, yiyecekler, fırınlar ve iskele
-import {THREE,Kit,M,T,rnd,rr,decal,text,RoundedBoxGeometry} from './gfx.js'
+import {THREE,Kit,M,T,rnd,rr,decal,text,RoundedBoxGeometry,sg} from './gfx.js'
 const PI=Math.PI
-const lathe=(pts,seg=22)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),seg)
-const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,5,12)
+const lathe=(pts,seg=22)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),sg(seg,8))
+const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,sg(5,2),sg(12,6))
 const one=(kit,mat=M.skin)=>{const m=new THREE.Mesh(kit.geo(),mat);m.castShadow=m.receiveShadow=true;return m}
 
 // ---- İnsanlar: gerçekçi oranlı, eklemli figürler ----
@@ -83,7 +83,7 @@ export const cashier=()=>human({chef:true,skin:'#f3c9a8',hair:'#8d8a88',top:'#f7
 // ---- Yiyecekler ----
 const recipes=[['#c67a2c','#8f4a15','#2a120a'],['#532813','#35180c','#f1dcb8'],['#dd7681','#b54a58','#fff3ea'],['#8fae55','#5f8034','#4a2414'],['#f7c53f','#d9930f','#fff1b8']]
 export function cookieGeo(r){
-  const [a,b,chip]=recipes[r],g=new THREE.SphereGeometry(.42,30,12),p=g.attributes.position,c=new Float32Array(p.count*3),A=new THREE.Color(a),B=new THREE.Color(b),q=new THREE.Color()
+  const [a,b,chip]=recipes[r],g=new THREE.SphereGeometry(.42,sg(30),sg(12)),p=g.attributes.position,c=new Float32Array(p.count*3),A=new THREE.Color(a),B=new THREE.Color(b),q=new THREE.Color()
   for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i),an=Math.atan2(z,x),rad=Math.hypot(x,z)/.42,e=1+.02*Math.sin(an*5+1)+.016*Math.sin(an*9+2)
     let h=y>0?Math.pow(Math.max(0,1-rad*rad),.42)*.1+.018*Math.sin(x*21+1)*Math.cos(z*19)*(1-rad):-.045*(rad<.94?1:.4)
     p.setXYZ(i,x*e,h,z*e);q.copy(A).lerp(B,Math.min(1,Math.pow(rad,3.2)+(y<0?.6:0)));q.offsetHSL(0,0,(Math.sin(x*33)*Math.cos(z*29))*.022);c.set([q.r,q.g,q.b],i*3)}
@@ -94,7 +94,7 @@ export function cookieGeo(r){
 export const goldGeo=()=>cookieGeo(4)
 export function donutGeo(){
   const k=new Kit(),t=(r,c,y,s)=>k.tor('icing',c,.25,r,0,y,0,{rx:PI/2,seg:26,seg2:12,s})
-  t(.15,'#d28d45',.03,[1,1,.72]);const g=new THREE.TorusGeometry(.25,.158,12,30),p=g.attributes.position
+  t(.15,'#d28d45',.03,[1,1,.72]);const g=new THREE.TorusGeometry(.25,.158,sg(12),sg(30)),p=g.attributes.position
   for(let i=0;i<p.count;i++){const z=p.getZ(i),a=Math.atan2(p.getY(i),p.getX(i));if(z<.0+.03*Math.sin(a*7))p.setZ(i,.0+.03*Math.sin(a*7))}
   g.computeVertexNormals();k.add('icing',g,'#f07aa0',0,.034,0,{rx:-PI/2,s:[1,1,.76]})
   const cs=['#fff6d8','#59c9d8','#ffd24a','#8b63d6','#ffffff'];for(let i=0;i<22;i++){const a=i*2.399,r=.25+Math.sin(i*5.1)*.075,h=Math.sqrt(Math.max(0,.158**2-(r-.25)**2))*.76+.034;k.box('icing',cs[i%5],.055,.016,.016,Math.cos(a)*r,h+.004,Math.sin(a)*r,{ry:i*1.7,r:.006,seg:1})}

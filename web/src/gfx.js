@@ -4,6 +4,13 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 export {THREE,RoundedBoxGeometry,mergeGeometries}
 
+// ---------- Telefonun gücü ----------
+// iskele-q: ayarlardan seçilen kalite (0 otomatik, 1 yüksek, 2 4K, 3 akıcı). iskele-hafif: otomatik ayarın zayıf bulduğu telefon
+const ls=k=>{try{return localStorage.getItem(k)}catch{return null}},Q=+ls('iskele-q')||0
+function zayif(){try{if((navigator.deviceMemory||8)<=3||(navigator.hardwareConcurrency||8)<=4)return true;const g=document.createElement('canvas').getContext('webgl'),e=g.getExtension('WEBGL_debug_renderer_info'),r=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));g.getExtension('WEBGL_lose_context')?.loseContext();return /Mali-(4|T|G3|G5[127])|Adreno \(TM\) ([2-5]\d\d|6[01]\d)|PowerVR|SwiftShader|llvmpipe/i.test(r)}catch{return false}}
+export const HAFIF=typeof document!=='undefined'&&(Q===3||Q===0&&(ls('iskele-hafif')==='1'||zayif()))
+const D=HAFIF?.5:Q===1||Q===2?1:.75   // yuvarlak parçaların ayrıntısı
+export const sg=(n,en=5)=>Math.max(Math.min(n,en),Math.round(n*D))
 let seed=7
 export const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647}
 export const rr=(a,b)=>a+rnd()*(b-a)
@@ -101,10 +108,10 @@ export class Kit{
       g.setAttribute('uv',new THREE.BufferAttribute(u,2))}else g.deleteAttribute('uv')
     for(const k in g.attributes)if(!['position','normal','color','uv'].includes(k))g.deleteAttribute(k)
     ;(this.b[m]||(this.b[m]=[])).push(g);return this}
-  box(m,c,w,h,d,x,y,z,o={}){return this.add(m,new RoundedBoxGeometry(w,h,d,o.seg||3,Math.min(o.r??.08,w/2.01,h/2.01,d/2.01)),c,x,y,z,o)}
-  cyl(m,c,r1,r2,h,x,y,z,o={}){return this.add(m,new THREE.CylinderGeometry(r1,r2,h,o.seg||24),c,x,y,z,o)}
-  ball(m,c,r,x,y,z,o={}){return this.add(m,new THREE.SphereGeometry(r,o.seg||18,o.seg2||12),c,x,y,z,o)}
-  tor(m,c,r,t,x,y,z,o={}){return this.add(m,new THREE.TorusGeometry(r,t,o.seg2||10,o.seg||28,o.arc||6.2832),c,x,y,z,o)}
+  box(m,c,w,h,d,x,y,z,o={}){return this.add(m,new RoundedBoxGeometry(w,h,d,D<.6?1:Math.min(o.seg||3,D<1?2:9),Math.min(o.r??.08,w/2.01,h/2.01,d/2.01)),c,x,y,z,o)}
+  cyl(m,c,r1,r2,h,x,y,z,o={}){return this.add(m,new THREE.CylinderGeometry(r1,r2,h,sg(o.seg||24,6)),c,x,y,z,o)}
+  ball(m,c,r,x,y,z,o={}){return this.add(m,new THREE.SphereGeometry(r,sg(o.seg||18,6),sg(o.seg2||12,4)),c,x,y,z,o)}
+  tor(m,c,r,t,x,y,z,o={}){return this.add(m,new THREE.TorusGeometry(r,t,sg(o.seg2||10,4),sg(o.seg||28,8),o.arc||6.2832),c,x,y,z,o)}
   build(o={}){const g=new THREE.Group();for(const m in this.b){const e=new THREE.Mesh(mergeGeometries(this.b[m]),M[m]);e.castShadow=o.cast??m!=='tile';e.receiveShadow=true;if(m==='glass'||m==='fire'||m==='lamp')e.castShadow=false;g.add(e)}return g}
   geo(){return mergeGeometries(Object.values(this.b).flat())}
 }

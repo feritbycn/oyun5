@@ -1,5 +1,5 @@
 import {yenile} from './devir.js'
-import {THREE,M,T,water,decal,text,Kit,rnd} from './gfx.js'
+import {HAFIF,THREE,M,T,water,decal,text,Kit,rnd} from './gfx.js'
 import * as Mo from './models.js'
 import {sounds} from './sounds.js'
 import {CFG,URUN,TEKLIF,MAGAZA,GUNLUK,GELISTIR,ALAN,SUBE,VERI} from './config.js'
@@ -60,6 +60,7 @@ for(const i in s.lv)if(i!=='k')s.lc[i]=s.lc[i]||s.lv[i];for(const i of s.pets)s.
 if(!s.v){s.capacity=Math.ceil(s.capacity*2.5);s.shoes*=2;s.recipe*=4;s.v=4} // eski kayıtlar yeni ölçeğe
 if(!s.ad)s.ad='Oyuncu'+(1000+Math.floor(Math.random()*9000))
 dilSec(s.lang)
+try{localStorage.setItem('iskele-q',s.q)}catch{}
 let bag=s.bag.map(k=>({k,at:0})),stock=s.stock.map(k=>({k,at:0}))
 function save(){if(AR&&AR.bitti)return;s.bag=bag.map(b=>b.k);s.stock=stock.map(b=>b.k);s.left=tray.map(a=>a.map((x,i)=>x>-99?i:-1).filter(i=>i>=0));s.last=Math.max(s.last,Date.now());try{const j=JSON.stringify(s);localStorage.setItem(KEY,j);if(!AR)localStorage.setItem(KEY4,j)}catch{}}
 let ready=false;window.save=()=>ready&&save();setInterval(window.save,2000);addEventListener('pagehide',window.save)
@@ -106,7 +107,7 @@ const cashierOn=()=>!AR&&s.own.kasiyer||s.bst.kasiyer>0
 const menu=o=>URUN.map((u,i)=>i).filter(i=>URUN[i].firin===o&&(!i||s.own[URUN[i].id]))
 
 // ---------- Sahne ----------
-const cv=$('canvas'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:TEST})
+const cv=$('canvas'),R=new THREE.WebGLRenderer({canvas:cv,antialias:!HAFIF,powerPreference:'high-performance',preserveDrawingBuffer:TEST})
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping
 const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,1,160)
 S.fog=new THREE.Fog('#bfe6ee',38,95);S.background=new THREE.Color('#bfe6ee')
@@ -142,9 +143,9 @@ function buildWorld(){
   gift=Mo.gift();gift.position.set(-3.1,.02,-.12);S.add(gift);if(s.own.donut)addLeft();if(s.own.teras)addRight();if(!s.own.kasa2)S.add(kahveG=Mo.coffee());else addKasa2();subeler();s.own.temiz?addDesk():(junk=Mo.trash(),junk.position.set(4.95,.02,-4.4),S.add(junk));if(s.pets.length)addPet()}
 let gift,junk,petG,kahveG,cash2,mudur
 function addKasa2(an){if(kahveG)S.remove(kahveG);const g=Mo.register2();S.add(g);cash2=Mo.cashier();cash2.position.set(5,0,4.1);S.add(cash2);rects[4].set(5.35,18.5,1.55,12);if(an){pop(g);while(lanes[1].q.length<8)guest(lanes[1].q.length,lanes[1])}}
-const subG=new Map(),rightRect=()=>rects[3].set((6.4+SX(s.sube.length))/2,.3,(SX(s.sube.length)-6.4)/2,6.5)
+const subG=new Map(),subD=new Map(),rightRect=()=>rects[3].set((6.4+SX(s.sube.length))/2,.3,(SX(s.sube.length)-6.4)/2,6.5)
 function subeler(an){ // yalnızca yakındaki şubeler sahnede durur
-  for(let i=0;i<s.sube.length;i++){const near=Math.abs(SX(i)+4-p.x)<17,g=subG.get(i);if(near&&!g){const [k,c]=SUBE[i%SUBE.length],q=Mo.stall(k,c,subeAd(i).toLocaleUpperCase(dil()),SX(i)),n=[];const sel=Mo.helper(i%8);sel.position.set(4,0,-4.1);q.add(sel);n.push(sel);for(let j=0;j<2;j++){const m=Mo.bind(Mo.guests[(i*3+j*4)%Mo.guests.length].clone());m.position.set(3.2+j*1.5,0,-1.5+j*.15);m.rotation.y=Math.PI;q.add(m);n.push(m)}q.userData.n=n;S.add(q);subG.set(i,q);if(an&&i===s.sube.length-1)pop(q)}else if(!near&&g){S.remove(g);g.traverse(o=>{if(o.geometry&&o.parent===g.children[0])o.geometry.dispose()});subG.delete(i)}}}
+  for(let i=0;i<s.sube.length;i++){const near=Math.abs(SX(i)+4-p.x)<17,g=subG.get(i);if(near&&!g&&subD.has(i)){const q=subD.get(i);subD.delete(i);S.add(q);subG.set(i,q)}else if(near&&!g){const [k,c]=SUBE[i%SUBE.length],q=Mo.stall(k,c,subeAd(i).toLocaleUpperCase(dil()),SX(i)),n=[];const sel=Mo.helper(i%8);sel.position.set(4,0,-4.1);q.add(sel);n.push(sel);for(let j=0;j<2;j++){const m=Mo.bind(Mo.guests[(i*3+j*4)%Mo.guests.length].clone());m.position.set(3.2+j*1.5,0,-1.5+j*.15);m.rotation.y=Math.PI;q.add(m);n.push(m)}q.userData.n=n;S.add(q);subG.set(i,q);if(an&&i===s.sube.length-1)pop(q)}else if(!near&&g){S.remove(g);subG.delete(i);subD.set(i,g);if(subD.size>4){const [e,z]=subD.entries().next().value;subD.delete(e);z.traverse(o=>{if(o.geometry&&o.parent===z.children[0])o.geometry.dispose()})}}}}
 function addDesk(an){const d=Mo.desk();d.position.set(4.95,0,-4.5);S.add(d);d.add((()=>{const b=Mo.breakCorner();b.position.set(-4.95,0,4.5);return b})());mudur=avatar({char:'dede',outfit:'takim',hat:'yok',shoe:'loafer'});mudur.position.set(6.02,0,-4.45);mudur.rotation.y=-.7;S.add(mudur);S.add(crewD);if(an)pop(d)}
 function addPet(){if(petG)S.remove(petG);petG=Mo.pet(petSel());petP.x=p.x+1;petP.z=p.z+1;S.add(petG)}
 const pops=[]
@@ -272,6 +273,12 @@ function update(dt){
   for(const a of floats){a.l-=dt*.95;a.y+=dt*1.3;if(a.l<=0)a.e.remove()}floats=floats.filter(a=>a.l>0)
   for(const a of pops){a.t=Math.min(1,a.t+dt*1.6);const k=a.t-1;a.o.scale.setScalar(1+2.2*k*k*k+1.2*k*k)}for(let i=pops.length;i--;)if(pops[i].t>=1){pops[i].o.scale.setScalar(1);pops.splice(i,1)}}
 
+// ---------- Akıcı mod: zayıf telefonda ağır ışık, yansıma ve gölgeler kapanır ----------
+let hafif=false
+function hafifle(kaydet){hafif=true;for(const l of [...fireL,...lampL])l.visible=false;for(const k in M){const m=M[k];if(m.clearcoat)m.clearcoat=0;if(m.normalMap)m.normalMap=null;m.needsUpdate=true}sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;R.shadowMap.type=THREE.PCFShadowMap;if(kaydet)try{localStorage.setItem('iskele-hafif','1')}catch{}}
+const lekeM=new THREE.MeshBasicMaterial({map:T.ao,transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),leke=new Pool(new THREE.PlaneGeometry(1.5,1.3).rotateX(-Math.PI/2),lekeM,60,false)
+let kareN=0
+
 // Yönlendirme: sıradaki adım
 function target(){
   const o=left35(0)?0:s.own.donut&&left35(1)?1:-1,here=onTray(p),full=bag.length>=cap()
@@ -321,7 +328,8 @@ function draw(dt){
   const lx=clamp(p.x,s.own.donut?-12:-1.9,s.own.teras?SX(s.sube.length)-3.6:1.9),lz=clamp(p.z,-3.6,3.1)+.6,f=dt?1-Math.exp(-dt*6):1;look.x=lerp(look.x,lx,f);look.z=lerp(look.z,lz,f)
   cam.position.copy(look).addScaledVector(dir,camD);cam.lookAt(look);sun.target.position.copy(look);sun.position.copy(look).addScaledVector(cur.p,1.6);sea.position.x=look.x
   water.uniforms.t.value=t
-  const pose=(a,carry)=>{a.g.position.set(a.x,a.y||0,a.z);a.g.rotation.y=a.face;Mo.animate(a.g,dt,a.v,carry,t)}
+  if(hafif&&++kareN%6===0)sun.shadow.needsUpdate=true
+  const pose=(a,carry)=>{if(a.g.userData.hf!==hafif){a.g.userData.hf=hafif;a.g.traverse(q=>{if(q.isMesh)q.castShadow=!hafif})}if(hafif)leke.put(a.x,(a.y||0)+.03,a.z);a.g.position.set(a.x,a.y||0,a.z);a.g.rotation.y=a.face;Mo.animate(a.g,dt,a.v,carry,t)}
   pose(p,bag.length);for(const w of ws)pose(w,w.bag.length);acik().forEach(Q=>Q.q.forEach(c=>pose(c,c.got>0)));if(cash2)Mo.animate(cash2,dt,0,false,t+2);if(mudur)Mo.animate(mudur,dt,0,false,t+1);subG.forEach(g=>g.userData.n.forEach((m,i)=>Mo.animate(m,dt,0,i>0&&Math.sin(t*.4+i*2)>0,t+i)));gone.forEach(c=>pose(c,c.ok));if(petG)Mo.animatePet(petG,dt,petP.v,t);cash1.visible=!!cashierOn();Mo.animate(cash1,dt,0,false,t);gift.rotation.y=Math.sin(t*1.5)*.15;gift.position.y=.02+Math.abs(Math.sin(t*2.5))*.06*(s.pan/goal()>.7?1.6:.5)
   for(const o of s.own.donut?[0,1]:[0]){const cx=o?-11.1:0;const k=clamp((t-slide[o])/1,0,1),off=-5.6*(1-k)**3;for(let i=0;i<35;i++){if(tray[o][i]<-99)continue;const [x,z]=Mo.slotAt(i);if(z+off>-6.45)foods[s.bake[o]].put(cx+x,o0(s.bake[o])+.29,z+off,s.bake[o]===2?.3:i*1.7,1)}}
   stock.forEach((e,i)=>{if(e.at<=t&&i<240){const a=slotV(i);foods[e.k].put(a[0],a[1]+o0(e.k),a[2],e.k===2?.3:i*2.1,.84)}})
@@ -334,16 +342,16 @@ function draw(dt){
   for(const a of parts)conf.put(a.x,a.y,a.z,a.r+t*3,Math.min(1,a.l*2),a.r+t*7,t*5,a.c)
   const [tx,tz,hint]=target(),d=hyp(tx-p.x,tz-p.z),yw=Math.atan2(tx-p.x,tz-p.z)
   if(d>1.5)for(let i=0,k=.95+(t*1.6%.75);k<d-.3&&i<12;i++,k+=.75)arrows.put(p.x+(tx-p.x)*k/d,.33,p.z+(tz-p.z)*k/d,yw+Math.PI,.78)
-  for(const o of [...foods,bills,conf,arrows,trays])o.end()
+  for(const o of [...foods,bills,conf,arrows,trays,leke])o.end()
   for(const m of steam){const u=m.userData,k=((t+u.t)%3.4)/3.4,ch=u.i%2;if(u.i>9&&!s.own.donut){m.visible=false;continue}m.visible=true;const cx=u.i>9?-11.1:0;if(ch){m.position.set(cx-2.7+Math.sin(t+u.i)*.2+k*.7,6.2+k*3,-8.5);m.scale.setScalar(.7+k*1.9);m.material.opacity=.42*(1-k)*Math.min(1,k*6)}else{m.position.set(cx-3+(u.i*1.37%6),.5+k*1.7,-4.6+(u.i*.61%2));m.scale.setScalar(.6+k*1.3);m.material.opacity=.17*(1-k)*Math.min(1,k*5)}}
-  fireL.forEach((l,i)=>l.intensity=i&&!s.own.donut?0:24+Math.sin(t*13+i)*3+Math.sin(t*7.300)*3)
+  if(!hafif)fireL.forEach((l,i)=>l.intensity=i&&!s.own.donut?0:24+Math.sin(t*13+i)*3+Math.sin(t*7.300)*3)
   boats.forEach((b,i)=>{b.position.y=-1.03+Math.sin(t*1.1+i*2)*.07;b.rotation.z=Math.sin(t*.9+i)*.045;b.rotation.x=Math.sin(t*.7+i*3)*.03})
   const od=p.z>2.3&&Math.abs(p.x+3.2)<2.7;if(od!==dropD.on)dropD.redraw(dropD.on=od);const ot=Math.abs(p.x-4.15)<1.5&&p.z>2;if(ot!==tillD.on)tillD.redraw(tillD.on=ot);const os=Math.abs(p.x-.95)<1.2&&p.z>2.3;if(os!==sellD.on)sellD.redraw(sellD.on=os)
   pads.forEach(a=>{if(padOpen(a)){if(!a.m)padMesh(a);drawPad(a);const near=s.cash>=a.c-(a.rep?0:s.paid[a.id]||0);a.m.visible=true;a.m.scale.setScalar(near?1+Math.sin(t*4)*.03:1)}else if(a.m&&a.rep)a.m.visible=false})
   hud(hint);R.render(S,cam)}
 // Mağazada karakteri yakından göster
 let dress=null,dressA=0
-function drawDress(dt){dressA+=dt;p.g.position.set(0,0,.5);p.g.rotation.y=Math.sin(dressA*.9)*.75;Mo.animate(p.g,dt,0,false,dressA);const cd=9.4*Math.max(1,.46/cam.aspect);cam.position.set(0,.55+cd*.3,.5+cd);cam.lookAt(0,-.5,.5);sea.position.x=0;sun.target.position.set(0,0,0);sun.position.copy(cur.p).multiplyScalar(1.6);for(const o of [...foods,bills,conf,arrows,trays])o.end();const gz=[...lanes[0].q,...lanes[1].q,...gone,...ws].map(c=>c.g).concat(cash1,cash2||[],mudur||[],petG||[],panD),vs=gz.map(g=>g.visible);gz.forEach(g=>g.visible=false);R.render(S,cam);gz.forEach((g,i)=>g.visible=vs[i])}
+function drawDress(dt){dressA+=dt;p.g.position.set(0,0,.5);p.g.rotation.y=Math.sin(dressA*.9)*.75;Mo.animate(p.g,dt,0,false,dressA);const cd=9.4*Math.max(1,.46/cam.aspect);cam.position.set(0,.55+cd*.3,.5+cd);cam.lookAt(0,-.5,.5);sea.position.x=0;sun.target.position.set(0,0,0);sun.position.copy(cur.p).multiplyScalar(1.6);sun.shadow.needsUpdate=true;for(const o of [...foods,bills,conf,arrows,trays,leke])o.end();const gz=[...lanes[0].q,...lanes[1].q,...gone,...ws].map(c=>c.g).concat(cash1,cash2||[],mudur||[],petG||[],panD),vs=gz.map(g=>g.visible);gz.forEach(g=>g.visible=false);R.render(S,cam);gz.forEach((g,i)=>g.visible=vs[i])}
 
 // ---------- Arayüz ----------
 let VW=1,VH=1;const setT=(e,x)=>{if(e.textContent!==x)e.textContent=x},setH=(e,x)=>{if(e._h!==x)e.innerHTML=e._h=x}
@@ -368,7 +376,7 @@ const etki=(k,l)=>k==='capacity'?capL(l):k==='shoes'?f1(spdL(l)):k==='oven'?f1(b
 const ok$=(a,b)=>`<s>${a}</s> → ${b}`
 function shop(){open(hd(L('gelistir'),cash$())+ups.map((u,i)=>{const l=s[u[0]],c=costOf(i);return `<button class="row" data-i="${i}" ${s.cash<c?'disabled':''}><span class="ic">${I[u[3]]}</span><span><b>${L('u_'+u[0])}${sv(l)}</b><small>${L('d_'+u[0],etki(u[0],l)+' → '+etki(u[0],l+(AR?K.ADIM:1)))}</small>${kat(l)}</span><span class="buy">${I.coin+nf(c)}</span></button>`}).join('')+BACK())}
 const seg=(d,a,on)=>`<div class="seg">${a.map((n,i)=>`<button data-${d}="${i}" class="${on===i?'on':''}">${n}</button>`).join('')}</div>`
-function settings(){open(`<h2>${L('ayarlar')}</h2><p class="lb">${L('dil')}</p><select data-dl>${DILLER.map((k,i)=>`<option value="${i}" ${k===dil()?'selected':''}>${DILAD[i]}</option>`).join('')}</select><p class="lb">${L('kalite')}</p>${seg('q',[L('oto'),L('yuksek'),'4K'],s.q)}<p class="lb">${L('ses')}</p>${seg('m',[L('acik'),L('kapali')],+s.silent)}${s.noads?`<p class="lb">${L('i_reklamsiz')}: <b>${L('alindi')}</b></p>`:`<button class="big egg" data-b="reklamsiz">${I.noad}${L('i_reklamsiz')} · ${G.fiyatlar.reklamsiz||MAGAZA[0].ornek}</button><p style="margin:8px 0">${L('reklamsizD')}</p>`}<p class="lb">${L('oyuncu')}: <b>${s.ad}</b></p>${G.android?`<button class="ln" data-r="1">${L('geriYukle')}</button><button class="ln" data-r="2">${L('gizlilik')}</button>`:''}${BACK()}`,true)}
+function settings(){open(`<h2>${L('ayarlar')}</h2><p class="lb">${L('dil')}</p><select data-dl>${DILLER.map((k,i)=>`<option value="${i}" ${k===dil()?'selected':''}>${DILAD[i]}</option>`).join('')}</select><p class="lb">${L('kalite')}</p>${seg('q',[L('oto'),L('akici'),L('yuksek'),'4K'],[0,2,3,1][s.q]||0)}<p class="lb">${L('ses')}</p>${seg('m',[L('acik'),L('kapali')],+s.silent)}${s.noads?`<p class="lb">${L('i_reklamsiz')}: <b>${L('alindi')}</b></p>`:`<button class="big egg" data-b="reklamsiz">${I.noad}${L('i_reklamsiz')} · ${G.fiyatlar.reklamsiz||MAGAZA[0].ornek}</button><p style="margin:8px 0">${L('reklamsizD')}</p>`}<p class="lb">${L('oyuncu')}: <b>${s.ad}</b></p>${G.android?`<button class="ln" data-r="1">${L('geriYukle')}</button><button class="ln" data-r="2">${L('gizlilik')}</button>`:''}${BACK()}`,true)}
 let win=null
 // Gerçek mal varlığı: nakit + işletme + varlıklar (sunucu ile aynı hesap)
 const servet=()=>s.cash+Vr.isletmeDeger(s.own,s.sube)+s.varlik.reduce((t,q)=>t+Vr.deger(q),0)
@@ -477,7 +485,7 @@ art.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;unlo
   else if(d.p){const i=+d.p,c=petCost(i),o=petSel();if(s.cash<c)return;s.cash-=c;s.pl[i]=(s.pl[i]||1)+1;s.st.gelis++;if(petSel()!==o)addPet();fx(2,1.15);save();again(petPanel)}
   else if(d.n){const g=s.gorev[+d.n];if(!g||gorevN(g)<g.h)return;s.cash+=g.p;s.gem+=g.e;s.gorev.splice(+d.n,1);gorevYeni();s.sezon.p=(s.sezon.p||0)+5;fx(2);buzz(40);save();again(gorevPanel)}
   else if(d.i){const i=+d.i,c=costOf(i);if(s.cash<c)return;s.cash-=c;if(AR){AR.yaz('g',ups[i][0]);s[ups[i][0]]+=K.ADIM}else s[ups[i][0]]++;s.st.gelis++;fx(2,1.1,.7);buzz(25);save();again(shop)}
-  else if(d.q){s.q=+d.q;ratio=0;size();save();settings()}else if(d.m){s.silent=d.m==='1';fx(0);save();settings()}}
+  else if(d.q){s.q=[0,3,1,2][+d.q];try{for(const k of ['iskele-hafif','iskele-oran'])localStorage.removeItem(k);localStorage.setItem('iskele-q',s.q)}catch{}save();ready=false;yenile()}else if(d.m){s.silent=d.m==='1';fx(0);save();settings()}}
 art.onchange=e=>{if('dl'in e.target.dataset){s.lang=DILLER[+e.target.value];save();ready=false;yenile()}}
 sec.onclick=e=>{if(e.target===sec&&!sec.className)close()}
 if(AR)$('main').classList.add('arena');if(!OZELLIK.menu||AR)$('#ev').hidden=true;$('#ev').innerHTML=I.ev;$('#ev').onclick=()=>{unlock();save();Pt.ac('ana')};$('#mkt').innerHTML=I.shop;$('#mkt').onclick=()=>{unlock();tryOn=null;market(tab==='paket'?'outfit':tab);art.style.animation=''};E.gem.onclick=()=>{unlock();market('paket');art.style.animation=''};$('#offer').onclick=()=>{unlock();if(of)teklifPanel()};E.gor.onclick=()=>{unlock();gorevPanel();art.style.animation=''};E.pet.onclick=()=>{unlock();petPanel();art.style.animation=''};$('#gear').innerHTML=I.gear;$('#gear').onclick=()=>{unlock();settings()};E.up.onclick=()=>{unlock();shop();art.style.animation=''}
@@ -490,15 +498,19 @@ addEventListener('blur',()=>{joy=null;jy.hidden=true;keys={};save()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();ac?.suspend()}else{ac?.resume();last=performance.now()}})
 
 // ---------- Çözünürlük: otomatik uyum, yüksek, 4K ----------
-let ratio=0,slow=0,fast=0
+let ratio=0,topl=0,say_=0,once=0,dur_=0,oranK=0;try{oranK=localStorage.getItem('iskele-oran')}catch{}
 function size(){VW=innerWidth;VH=innerHeight;const L=Math.max(VW,VH),dpr=devicePixelRatio||1,k4=3840/L,mx=R.capabilities.maxTextureSize/L
-  if(!ratio||s.q)ratio=Math.min(mx,s.q===2?k4:s.q===1?Math.min(Math.max(dpr,1.5),k4):Math.min(dpr,2.25))
+  if(!ratio||s.q)ratio=Math.min(mx,s.q===2?k4:s.q===1?Math.min(Math.max(dpr,1.5),k4):Math.min(dpr,hafif?1.1:1.75,s.q?9:+oranK||9))
   R.setPixelRatio(ratio);R.setSize(VW,VH,false)
-  const sm=s.q===2?4096:s.q===1?3072:2048;if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);sun.shadow.map?.dispose();sun.shadow.map=null}
+  const sm=s.q===2?4096:s.q===1?3072:hafif?1024:2048;if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);sun.shadow.map?.dispose();sun.shadow.map=null}
   cam.aspect=VW/VH;cam.updateProjectionMatrix();camD=clamp(9.1/(2*Math.tan(cam.fov*Math.PI/360)*Math.min(cam.aspect,1)),17,30);if(paused&&cash1&&ready)draw(0)}
 addEventListener('resize',size)
-function adapt(ms){if(s.q||ms>200)return;if(ms>25){slow++;fast=0}else{slow=Math.max(0,slow-.5);if(ms<17.5)fast++}
-  if(slow>45&&ratio>1){ratio=Math.max(1,ratio*.85);slow=0;size()}else if(fast>900&&ratio<Math.min(devicePixelRatio||1,2.25)){ratio=Math.min(ratio*1.1,devicePixelRatio);fast=-2000;size()}}
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save();setTimeout(yenile,600)}) // ekran kartı belleği dolarsa donmak yerine kaldığı yerden açılır
+// Her ~1,5 saniyede ortalama kare süresine bakar: önce çözünürlük, sonra ışık ve gölge azalır. Bir kez azalan geri artmaz (gidip gelme olmaz)
+function adapt(ms){if(s.q===1||s.q===2||ms>400||dur_>2)return;topl+=ms;if(++say_<90)return;const o=topl/say_;topl=say_=0
+  if(o<=21){once=0;dur_=0;return}if(once&&o>once*.95)dur_++;once=o
+  if(ratio>1.01)ratio=Math.max(1,ratio*.8);else if(!hafif){hafifle(1);once=0;dur_=0;size();return}else if(ratio>.72)ratio=Math.max(.7,ratio*.88);else return
+  try{localStorage.setItem('iskele-oran',ratio.toFixed(2))}catch{}size()}
 
 let last=0
 function frame(n){const ms=n-last,dt=Math.min(.05,ms/1000);last=n;if(sergi)drawSergi(dt);else if(!paused){update(dt);draw(dt);adapt(ms)}else if(dress)draw(dt);if(AR)macTik(dt);cuzdan(dt);requestAnimationFrame(frame)}
@@ -508,7 +520,7 @@ async function boot(){
   try{await Promise.race([Promise.all([document.fonts.load('800 20px Baloo','A'),document.fonts.load('800 20px Baloo','İşğ')]),new Promise(r=>setTimeout(r,1500))])}catch{}
   dropD.redraw();tillD.redraw();buildWorld();p.g=avatar(kilik());S.add(p.g);sign(0);if(AR){S.remove(crewD);S.remove(panD);S.remove(gift)}otopark();isyeriTema();cash1=Mo.cashier();cash1.position.set(.95,0,4.1);S.add(cash1)
   for(const a of pads)if(padOpen(a))padMesh(a);if(s.own.kasa)S.remove(tillD)
-  size();theme(1);for(const Q of acik())for(let i=0;i<8;i++)guest(i,Q);update(.001);R.compile(S,cam);draw(0);ready=true;if(!AR){G.alimDinle(paketVer);G.fisDinle(ag);sonucIsle()}Pt=patronKur({s,CFG,I,nf,L,THUMB,G,AR,ag,CAT,cevrimici,resim,portre,isyeriResmi,sergiAc,sergiKapat,get sergi(){return sergi},ciz,ziyaretG,otoparkG,otopark,isyeriTema,kilik,giydir,say,fx,buzz,confetti:()=>confetti(p.x,2,p.z,90),save,unlock,gorevN,gorevPanel,gunluk,settings,fiyat:m=>G.fiyatlar[m]||MAGAZA.find(q=>q.id===m)?.ornek,menuyeDon(f){menuDon=1;Pt.gizle();f()},market(k){tryOn=null;market(k)},duraklat(v){paused=v||!!(AR&&AR.dur);if(!v){last=performance.now();if(!sec.hidden)paused=true}joy=null;$('#joy').hidden=true;keys={}},reklamAyar(r){if(r.ilk>0&&adT===CFG.reklamIlk)adT=r.ilk;if(r.ara>0)CFG.reklamAra=r.ara;CFG.reklamSadeceBolumSonu=!!r.sadeceBolumSonu;if(r.teklifAra>0)CFG.teklifAra=r.teklifAra},hediye(o){s.cash+=o.para||0;s.gem+=o.elmas||0;s.alinan+=o.para||0;save()},servet,izle,TEST});if(AR)Pt.macBasla();else if(!TEST&&OZELLIK.menu)Pt.ac(s.tanit?'ana':'dil');else acilis();if(!TEST&&!AR)veriBaslat(VERI,()=>({ad:s.ad,bolum:s.level,para:Math.floor(s.cash),elmas:s.gem,tepsi:s.pans,musteri:s.served,sube:s.sube.length,calisan:s.hire.length,odul:s.rek.odul,zorunlu:s.rek.zorunlu,gun:s.rek.gun,gunReklam:s.rek.gunN,sonReklam:s.rek.son,tur:s.rek.tur,reklamsiz:s.noads,dil:dil(),yer:G.android?'android':'web'}),g=>{if(s.gr.includes(g.id))return true;if(paused)return false;s.gr=[...s.gr,g.id].slice(-30);s.cash=Math.max(0,s.cash+g.para);s.gem=Math.max(0,s.gem+g.elmas);say(L('hediyeGeldi'),3);fx(2);confetti(p.x,2,p.z,60);save();return true})
+  if(HAFIF)hafifle();size();theme(1);for(const Q of acik())for(let i=0;i<8;i++)guest(i,Q);update(.001);R.compile(S,cam);draw(0);ready=true;if(!AR){G.alimDinle(paketVer);G.fisDinle(ag);sonucIsle()}Pt=patronKur({s,CFG,I,nf,L,THUMB,G,AR,ag,CAT,cevrimici,resim,portre,isyeriResmi,sergiAc,sergiKapat,get sergi(){return sergi},ciz,ziyaretG,otoparkG,otopark,isyeriTema,kilik,giydir,say,fx,buzz,confetti:()=>confetti(p.x,2,p.z,90),save,unlock,gorevN,gorevPanel,gunluk,settings,fiyat:m=>G.fiyatlar[m]||MAGAZA.find(q=>q.id===m)?.ornek,menuyeDon(f){menuDon=1;Pt.gizle();f()},market(k){tryOn=null;market(k)},duraklat(v){paused=v||!!(AR&&AR.dur);if(!v){last=performance.now();if(!sec.hidden)paused=true}joy=null;$('#joy').hidden=true;keys={}},reklamAyar(r){if(r.ilk>0&&adT===CFG.reklamIlk)adT=r.ilk;if(r.ara>0)CFG.reklamAra=r.ara;CFG.reklamSadeceBolumSonu=!!r.sadeceBolumSonu;if(r.teklifAra>0)CFG.teklifAra=r.teklifAra},hediye(o){s.cash+=o.para||0;s.gem+=o.elmas||0;s.alinan+=o.para||0;save()},servet,izle,TEST});if(AR)Pt.macBasla();else if(!TEST&&OZELLIK.menu)Pt.ac(s.tanit?'ana':'dil');else acilis();if(!TEST&&!AR)veriBaslat(VERI,()=>({ad:s.ad,bolum:s.level,para:Math.floor(s.cash),elmas:s.gem,tepsi:s.pans,musteri:s.served,sube:s.sube.length,calisan:s.hire.length,odul:s.rek.odul,zorunlu:s.rek.zorunlu,gun:s.rek.gun,gunReklam:s.rek.gunN,sonReklam:s.rek.son,tur:s.rek.tur,reklamsiz:s.noads,dil:dil(),yer:G.android?'android':'web'}),g=>{if(s.gr.includes(g.id))return true;if(paused)return false;s.gr=[...s.gr,g.id].slice(-30);s.cash=Math.max(0,s.cash+g.para);s.gem=Math.max(0,s.gem+g.elmas);say(L('hediyeGeldi'),3);fx(2);confetti(p.x,2,p.z,60);save();return true})
   $('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),600)
   if(TEST)window.T={K,hirePanel,market,petPanel,teklifPanel,zorunlu,acilis,ups,teklif(i){of={o:TEKLIF[i],t:14}},reklamSay(){adC=4},baloncuk,s,p,bag,step(n,dt=1/60){for(let i=0;i<n;i++)if(!paused)update(dt)},draw,close,Pt,otopark,isyeriTema,servet,sergiAc,sergiKapat,drawSergi,avatar,portre,isyeriResmi,AR,macTik,finishLevel,get keys(){return keys},shop,settings,size,info:R.info,target,q:()=>lanes[0].q,lanes,gorevPanel,pads,get stock(){return stock},ws,tray,cuzdan,kaynak(q){src=q},petP,addPet,get petG(){return petG},snap(){look.x=p.x;for(let i=0;i<30;i++)theme(.5);draw(0)},get paused(){return paused}}
   else{last=performance.now();requestAnimationFrame(frame)}}

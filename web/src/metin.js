@@ -11,6 +11,7 @@ hGelistir|Paran yetiyor: geliştir|You can afford an upgrade|Du kannst ausbauen
 sezonD|Bir ay boyunca her basamakta ek ödül|Extra reward on every step for a month|Einen Monat lang Extra-Belohnung auf jeder Stufe
 i_sezon_bileti|Sezon bileti|Season ticket|Saisonticket
 w_bos|Yok|None|Ohne
+akici|Akıcı|Smooth|Flüssig
 s_gozluk|Gözlük|Glasses|Brille
 s_aks|Saat ve aksesuar|Watch & extras|Uhr & Extras
 w_yuvarlak|Yuvarlak|Round|Rund
@@ -77,10 +78,6 @@ kr_para|Kalan nakit|Cash left|Restgeld
 p_ligP|Lig puanı|League points|Ligapunkte
 p_ligD|Galibiyet +25, beraberlik +5, mağlubiyet −10, maçı terk −20. Üst üste 3 galibiyet +5, 5 galibiyet +10. Yapay zekâ maçları daha az puan verir. Lig her pazartesi 00.00’da (Türkiye) yenilenir.|Win +25, draw +5, loss −10, leaving −20. 3 wins in a row +5, 5 in a row +10. AI matches give fewer points. The league resets Monday 00:00 Turkish time.|Sieg +25, Remis +5, Niederlage −10, Verlassen −20. 3 Siege in Folge +5, 5 in Folge +10. KI-Matches geben weniger Punkte. Neustart montags 00:00 türkischer Zeit.
 p_araniyor|Rakip aranıyor|Finding a rival|Gegner wird gesucht
-p_botTeklif|Şu an uygun oyuncu yok|No suitable player right now|Gerade kein passender Spieler
-p_botTeklifD|Yapay zekâ rakibiyle hemen başlayabilir ya da beklemeye devam edebilirsin.|Start now against an AI rival, or keep waiting.|Starte sofort gegen einen KI-Gegner oder warte weiter.
-p_botOyna|Yapay zekâ ile oyna|Play against AI|Gegen KI spielen
-p_araDevam|Aramaya devam et|Keep searching|Weiter suchen
 sr_hafta|Haftalık|Weekly|Woche
 sr_tum|Tüm zamanlar|All time|Gesamt
 sr_ulke|Ülke|Country|Land

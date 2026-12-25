@@ -11,6 +11,7 @@ hGelistir|Tu peux améliorer|Ya puedes mejorar|Já podes melhorar|Хватает
 sezonD|Une récompense en plus à chaque palier pendant un mois|Premio extra en cada paso durante un mes|Prémio extra em cada passo durante um mês|Доп. награда на каждой ступени весь месяц|مكافأة إضافية في كل خطوة لمدة شهر
 i_sezon_bileti|Ticket de saison|Pase de temporada|Passe de temporada|Сезонный билет|تذكرة الموسم
 w_bos|Aucun|Ninguno|Nenhum|Нет|بدون
+akici|Fluide|Fluido|Fluido|Плавно|سلس
 s_gozluk|Lunettes|Gafas|Óculos|Очки|النظارات
 s_aks|Montres et extras|Relojes y extras|Relógios e extras|Часы и прочее|ساعات وإكسسوارات
 w_yuvarlak|Rondes|Redondas|Redondos|Круглые|دائرية
@@ -77,10 +78,6 @@ kr_para|Argent restant|Dinero restante|Dinheiro restante|Остаток дене
 p_ligP|Points de ligue|Puntos de liga|Pontos de liga|Очки лиги|نقاط الدوري
 p_ligD|Victoire +25, nul +5, défaite −10, abandon −20. 3 victoires de suite +5, 5 de suite +10. Les matchs contre l’IA rapportent moins. Remise à zéro lundi 00:00 (Turquie).|Victoria +25, empate +5, derrota −10, abandono −20. 3 seguidas +5, 5 seguidas +10. Contra la IA se gana menos. Reinicio el lunes 00:00 (Turquía).|Vitória +25, empate +5, derrota −10, abandono −20. 3 seguidas +5, 5 seguidas +10. Contra a IA ganha-se menos. Reinício segunda 00:00 (Turquia).|Победа +25, ничья +5, поражение −10, выход −20. 3 победы подряд +5, 5 подряд +10. За матчи с ИИ очков меньше. Сброс в понедельник 00:00 (Турция).|الفوز +25، التعادل +5، الخسارة −10، المغادرة −20. ثلاثة انتصارات متتالية +5 وخمسة +10. مباريات الذكاء الاصطناعي نقاطها أقل. يبدأ الدوري كل إثنين 00:00 بتوقيت تركيا.
 p_araniyor|Recherche d’un rival|Buscando rival|À procura de rival|Поиск соперника|البحث عن منافس
-p_botTeklif|Aucun joueur adapté pour l’instant|Ahora no hay un jugador adecuado|Agora não há jogador adequado|Подходящих игроков сейчас нет|لا يوجد لاعب مناسب الآن
-p_botTeklifD|Joue tout de suite contre l’IA ou continue d’attendre.|Juega ya contra la IA o sigue esperando.|Joga já contra a IA ou continua à espera.|Сыграйте с ИИ сейчас или подождите ещё.|ابدأ الآن ضد الذكاء الاصطناعي أو واصل الانتظار.
-p_botOyna|Jouer contre l’IA|Jugar contra la IA|Jogar contra a IA|Играть с ИИ|العب ضد الذكاء الاصطناعي
-p_araDevam|Continuer la recherche|Seguir buscando|Continuar a procurar|Искать дальше|واصل البحث
 sr_hafta|Semaine|Semanal|Semanal|Неделя|أسبوعي
 sr_tum|Tous les temps|Histórico|Sempre|Всё время|كل الأوقات
 sr_ulke|Pays|País|País|Страна|البلد

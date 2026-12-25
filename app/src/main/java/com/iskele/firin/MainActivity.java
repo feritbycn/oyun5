@@ -22,6 +22,10 @@ public class MainActivity extends Activity {
         web.getSettings().setAllowContentAccess(false);
         web.getSettings().setBlockNetworkLoads(true);
         web.setWebViewClient(new WebViewClient(){
+            /** Telefon belleği bitip sayfa kapanırsa ekran donmasın: oyun kaldığı yerden yeniden açılır. */
+            @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                recreate(); return true;
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                 return !"file:///android_asset/index.html".equals(req.getUrl().toString()); // yalnızca oyunun kendi sayfası yenilenebilir
             }

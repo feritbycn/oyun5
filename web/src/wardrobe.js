@@ -1,6 +1,6 @@
 // Gardırop: karakterler, kıyafetler, şapkalar, ayakkabılar.
 // Yeni eşya eklemek için: aşağıdaki listeye bir satır + ilgili çizim fonksiyonuna bir dal ekle, sonra `npm run gorsel`.
-import {THREE,Kit,rnd} from './gfx.js'
+import {THREE,Kit,rnd,sg} from './gfx.js'
 const PI=Math.PI,S='skin'
 // [id, elmas, (varsa) $ fiyatı] — adlar i18n.js içinde  w_<id>
 export const CAT={
@@ -21,7 +21,7 @@ const CH={
   robo:{skin:'#c3ccd6',face:'#dfe5ec',hair:'#8793a0',kind:'robot'}}
 const prof=[[0,.8],[.2,.8],[.235,.9],[.215,1.03],[.25,1.2],[.235,1.32],[.15,1.4],[.085,1.43]]
 const R=y=>{for(let i=1;i<prof.length;i++)if(y<=prof[i][1]&&prof[i][1]>prof[i-1][1]){const a=prof[i-1],b=prof[i];return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1])}return .09}
-const lathe=(pts,seg=30)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),seg),cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,14)
+const lathe=(pts,seg=30)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),sg(seg,8)),cap=(r,l)=>new THREE.CapsuleGeometry(r,l,sg(6,2),sg(14,6))
 const Z=(x,y,e=.004)=>{const r=R(y);return Math.sqrt(Math.max(0,1-(x/r)**2))*r*.74+e}        // gövde ön yüzeyi
 const band=(k,m,c,y,h,e=.006)=>{const n=4,p=[];for(let i=0;i<=n;i++)p.push([R(y+h*i/n)+e,y+h*i/n]);k.add(m,lathe(p),c,0,0,0,{s:[1,1,.75]})}
 const btn=(k,c,x,y,m='metal')=>k.ball(m,c,.016,x,y,Z(x,y)+.004,{seg:10})
