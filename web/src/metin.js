@@ -10,6 +10,7 @@ netYok|İnternet yok. Arena, reklam ve satın alma internet gelince açılır.|N
 hGelistir|Paran yetiyor: geliştir|You can afford an upgrade|Du kannst ausbauen
 sezonD|Bir ay boyunca her basamakta ek ödül|Extra reward on every step for a month|Einen Monat lang Extra-Belohnung auf jeder Stufe
 i_sezon_bileti|Sezon bileti|Season ticket|Saisonticket
+w_bos|Yok|None|Ohne
 s_gozluk|Gözlük|Glasses|Brille
 s_aks|Saat ve aksesuar|Watch & extras|Uhr & Extras
 w_yuvarlak|Yuvarlak|Round|Rund
@@ -99,6 +100,8 @@ p_malim|Mal Varlığım|My Assets|Mein Besitz
 p_koleksiyon|Koleksiyonum|Collection|Sammlung
 p_basari|Başarılarım|Achievements|Erfolge
 p_gecmis|Maç Geçmişim|Match History|Matchverlauf
+p_basari2|Başarılar|Achievements|Erfolge
+p_koleksiyon2|Koleksiyon|Collection|Sammlung
 p_garaj|Garaj|Garage|Garage
 p_garajD|Araba kapasiten. İki aracını dükkânın önüne park edebilirsin.|Your car limit. Two cars can park in front of your shop.|Dein Autolimit. Zwei Autos dürfen vor dem Laden parken.
 p_garajB|{n} araçlık garaj|Garage for {n} cars|Garage für {n} Autos

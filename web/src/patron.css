@@ -59,3 +59,5 @@ header.alt{display:flex;gap:10px;align-items:center;margin-bottom:12px;min-heigh
 @media(prefers-reduced-motion:reduce){#pat *,#pm *,#mh *{animation:none!important}}
 .ktl s:nth-child(1){--k:0}.ktl s:nth-child(2){--k:1}.ktl s:nth-child(3){--k:2}.ktl s:nth-child(4){--k:3}.ktl s:nth-child(5){--k:4}.ktl s:nth-child(6){--k:5}.ktl s:nth-child(7){--k:6}.ktl s:nth-child(8){--k:7}.ktl s:nth-child(9){--k:8}.ktl s:nth-child(10){--k:9}.ktl s:nth-child(11){--k:10}.ktl s:nth-child(12){--k:11}.ktl s:nth-child(13){--k:12}.ktl s:nth-child(14){--k:13}.ktl s:nth-child(15){--k:14}.ktl s:nth-child(16){--k:15}.ktl s:nth-child(17){--k:16}.ktl s:nth-child(18){--k:17}
 .mk .mal,.yan .mal,.onz .mal{transform:scale(1.2)}
+#pat .kar h2{flex:none}.ik2.sf{background:#33447f}.ik2.sf i{display:none}
+#pat .bs small{display:flex}
