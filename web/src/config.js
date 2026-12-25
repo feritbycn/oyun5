@@ -23,7 +23,7 @@ export const CFG={
   cevrimdisiDk:2,cevrimdisiMaxSaat:4 // oyun kapalıyken çalışan başına dakikada 2$
 }
 // Oyun sunucusu (Patronlar Arenası, arkadaşlar, bulut yedek). Android'de app/build.gradle içindeki OYUN_SUNUCUSU kullanılır.
-export const SUNUCU=''
+export const SUNUCU='https://kurabiye.82-153-241-210.sslip.io'
 // Yeni özellikler: false yaparsan o bölüm oyundan tamamen kalkar, kayıtlar silinmez
 export const OZELLIK={menu:true,arena:true,varlik:true,siralama:true,arkadas:true,premium:true,bulut:true}
 // Ürünler: sırayla açılır. firin 0 = büyük fırın, 1 = sol fırın
@@ -41,7 +41,7 @@ export const ALAN={temiz:25,kasa:700,teras:2500,kasa2:5000}
 // Şube türleri sırayla açılır, bitince baştan başlar
 export const SUBE=[['kahve','#7a4a2c'],['dondurma','#e87fa6'],['limonata','#e6b820'],['simit','#c9772c'],['waffle','#c8402f'],['cay','#1f7f86'],['balik','#2f6f9d'],['cicek','#5a9a48']]
 // Yönetim paneli veritabanı (Firebase web ayarı, gizli değildir)
-export const VERI={apiKey:'AIzaSyCmUa5FvdzOSmgdlTOkhtnA4Z66aLM9Fq8',projectId:'buspuzzle-f7c84',koleksiyon:'kurabiye',saniye:90,surum:'4.0.2'}
+export const VERI={apiKey:'AIzaSyCmUa5FvdzOSmgdlTOkhtnA4Z66aLM9Fq8',projectId:'buspuzzle-f7c84',koleksiyon:'kurabiye',saniye:90,surum:'4.1'}
 // Ödüllü reklam teklifleri (sure: saniye)
 export const TEKLIF=[
   {id:'para',sure:90,ikon:'coin'},{id:'hiz',sure:90,ikon:'bolt'},{id:'yardimci',sure:120,ikon:'chef'},

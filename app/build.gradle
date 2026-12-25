@@ -12,7 +12,7 @@ def ADMOB_ODULLU   = TEST_ODULLU     // ca-app-pub-XXXX/YYYY  (ödüllü reklam)
 
 // ====== OYUN SUNUCUSU ======
 // Arena, arkadaşlar, sıralama ve bulut yedek için. Kurulum bitince verilen https adresini buraya yaz. Boşsa oyun çevrimdışı çalışır.
-def OYUN_SUNUCUSU = ''
+def OYUN_SUNUCUSU = 'https://kurabiye.82-153-241-210.sslip.io'
 
 android {
     namespace 'com.iskele.firin'
@@ -21,8 +21,8 @@ android {
         applicationId 'com.iskele.firin'
         minSdk 24
         targetSdk 36
-        versionCode 11
-        versionName "4.0.2"
+        versionCode 12
+        versionName "4.1"
         buildConfigField 'String', 'SUNUCU', "\"$OYUN_SUNUCUSU\""
     }
     buildFeatures { buildConfig true }
