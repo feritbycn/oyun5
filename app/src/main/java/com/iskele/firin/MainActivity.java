@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
         web.getSettings().setBlockNetworkLoads(true);
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
-                return true;
+                return !"file:///android_asset/index.html".equals(req.getUrl().toString()); // yalnızca oyunun kendi sayfası yenilenebilir
             }
         });
         gelir = new Gelir(this, web);

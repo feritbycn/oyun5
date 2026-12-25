@@ -105,6 +105,8 @@ public class Gelir implements PurchasesUpdatedListener {
     }
     volatile String gelenKod;
     @JavascriptInterface public String kod() { String k = gelenKod; gelenKod = null; return k == null ? "" : k; }
+    /** Maça giriş, maçtan çıkış ve dil değişiminde sayfayı uygulama yeniler. */
+    @JavascriptInterface public void yenile_() { a.runOnUiThread(() -> { if (!kapandi) web.reload(); }); }
     @JavascriptInterface public String sunucu() { return BuildConfig.SUNUCU; }
     @JavascriptInterface public void paylas(String metin) {
         a.runOnUiThread(() -> a.startActivity(android.content.Intent.createChooser(new android.content.Intent(android.content.Intent.ACTION_SEND)

@@ -3,7 +3,7 @@
 const LS='kurabiye.oyuncu',ID='https://identitytoolkit.googleapis.com/v1/accounts:',TK='https://securetoken.googleapis.com/v1/token',FS='https://firestore.googleapis.com/v1/'
 let no=0;const bekle={};window.agCevap=(n,st,b)=>{const f=bekle[n];delete bekle[n];f&&f(st,b)}
 // Android'de istek uygulama üzerinden gider (sayfanın kendi internet erişimi kapalı)
-export function http(m,u,body,tok){const A=window.AndroidGelir,t=body?JSON.stringify(body):'';if(A?.istek)return new Promise(r=>{const n=++no;bekle[n]=(st,b)=>{let j={};try{j=JSON.parse(b)}catch{}r({st,j})};A.istek(n,m,u,t,tok||'')})
+export function http(m,u,body,tok){const A=window.AndroidGelir,t=body?JSON.stringify(body):'';if(A?.istek)return new Promise(r=>{const n=++no;const zs=setTimeout(()=>window.agCevap(n,0,''),2e4);bekle[n]=(st,b)=>{clearTimeout(zs);let j={};try{j=JSON.parse(b)}catch{}r({st,j})};A.istek(n,m,u,t,tok||'')})
   return fetch(u,{method:m,headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:t||undefined,keepalive:t.length<3e4,signal:AbortSignal.timeout?AbortSignal.timeout(9000):undefined}).then(async r=>({st:r.status,j:await r.json().catch(()=>({}))}))}
 export function baslat(cfg,durum,hediye){
   if(!cfg.apiKey)return;let c={};try{c=JSON.parse(localStorage.getItem(LS))||{}}catch{}
