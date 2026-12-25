@@ -90,6 +90,9 @@ sr_dunya|Dünya sırası|World rank|Weltrang
 p_yz|Yapay zekâ|AI|KI
 p_siraBos|Bu hafta henüz kimse puan almadı. İlk sen ol!|No points yet this week. Be the first!|Diese Woche noch keine Punkte. Sei die Nummer eins!
 p_ulkeGerek|Ülke sıralaması için ayarlardan ülkeni seç|Pick your country in settings to see this ranking|Wähle dein Land in den Einstellungen
+p_siraYok|Sıraya girmek için arenada puan topla|Earn arena points to get a rank|Sammle Arena-Punkte für einen Rang
+p_birinci|Zirvedesin!|You are at the top!|Du bist ganz oben!
+p_ustSira|Bir üst sıraya fark: {n}|Gap to the next rank: {n}|Abstand zum nächsten Rang: {n}
 p_siran|Sıran|Your rank|Dein Rang
 p_yukleniyor|Yükleniyor…|Loading…|Lädt…
 p_servet|Toplam mal varlığı|Net worth|Gesamtvermögen

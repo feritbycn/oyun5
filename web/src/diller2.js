@@ -90,6 +90,9 @@ sr_dunya|Rang mondial|Puesto mundial|Lugar mundial|Место в мире|الت
 p_yz|IA|IA|IA|ИИ|ذكاء اصطناعي
 p_siraBos|Aucun point cette semaine. Sois le premier !|Aún no hay puntos esta semana. ¡Sé el primero!|Ainda sem pontos esta semana. Sê o primeiro!|На этой неделе очков ещё нет. Будьте первым!|لا نقاط هذا الأسبوع بعد. كن الأول!
 p_ulkeGerek|Choisis ton pays dans les réglages|Elige tu país en ajustes|Escolhe o teu país nas definições|Выберите страну в настройках|اختر بلدك من الإعدادات
+p_siraYok|Gagne des points d’arène pour être classé|Gana puntos en la arena para entrar|Ganha pontos na arena para entrar|Наберите очки на арене, чтобы попасть в рейтинг|اجمع نقاط الحلبة لتدخل الترتيب
+p_birinci|Tu es en tête !|¡Estás en la cima!|Estás no topo!|Вы на вершине!|أنت في القمة!
+p_ustSira|Écart avec le rang suivant : {n}|Diferencia con el puesto superior: {n}|Diferença para o lugar acima: {n}|До следующего места: {n}|الفارق عن المركز الأعلى: {n}
 p_siran|Ton rang|Tu puesto|O teu lugar|Ваше место|ترتيبك
 p_yukleniyor|Chargement…|Cargando…|A carregar…|Загрузка…|جارٍ التحميل…
 p_servet|Fortune totale|Patrimonio total|Património total|Всё имущество|إجمالي الثروة

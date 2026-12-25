@@ -61,3 +61,4 @@ header.alt{display:flex;gap:10px;align-items:center;margin-bottom:12px;min-heigh
 .mk .mal,.yan .mal,.onz .mal{transform:scale(1.2)}
 #pat .kar h2{flex:none}.ik2.sf{background:#33447f}.ik2.sf i{display:none}
 #pat .bs small{display:flex}
+#pat .bsr{display:flex;align-items:center;gap:10px;width:calc(100% - 20px);max-width:600px;margin:6px auto 8px;padding:7px 14px;border-radius:19px;background:linear-gradient(90deg,#1f5c40,#1d2d61);border:2px solid #7fe0a0;text-align:start;flex:none;box-shadow:0 -8px 20px rgba(6,10,26,.6)}.bsr .no{min-width:34px;text-align:center;font-size:23px}.bsr>span:nth-of-type(2){flex:1;min-width:0}.bsr .yuz{width:46px;height:46px}.bsr .pn{font-size:20px;color:var(--g2);font-variant-numeric:tabular-nums}
