@@ -358,7 +358,7 @@ function hud(hint){
   lanes.forEach((Q,qi)=>{const e=qi?E.ord2:E.ord,c=(!qi||s.own.kasa2)&&Q.q[0];e.hidden=!(c&&c.k>=0&&c.need>0&&c.v===0&&at(e,c.x,2.45,c.z,-2));if(!e.hidden){const P=patience();setH(e,'<span>'+food(Math.max(0,c.k))+'×'+c.need+(c.vip?' <b>2x</b>':'')+'</span>'+(P?'<u><i></i></u>':''));if(P){const b=e.querySelector('i'),k=1-c.w8/P;b.style.width=k*100+'%';b.style.background=k<.35?'#d8412f':k<.6?'#e9a83a':'#3f9d5a'}}})
   hudGelir();for(const a of floats){at(a.e,a.x,a.y,a.z);a.e.style.opacity=Math.min(1,a.l*2)}}
 const sec=$('section'),art=$('article')
-function open(h,mid){joy=null;$('#joy').hidden=true;keys={};paused=!AR||AR.bitti;sec.className=mid?'mid':'';art.innerHTML=h;sec.hidden=false;$('.tabs .on')?.scrollIntoView({inline:'center',block:'nearest'})}
+function open(h,mid){joy=null;$('#joy').hidden=true;keys={};paused=!AR||AR.bitti;sec.className=mid?'mid':'';art.dir=dil()==='ar'?'rtl':'ltr';art.innerHTML=h;sec.hidden=false;$('.tabs .on')?.scrollIntoView({inline:'center',block:'nearest'})}
 function close(){if(dress){dress=null;$('main').classList.remove('dress');giydir()}sec.hidden=true;paused=!!(AR&&AR.dur);last=performance.now();if(menuDon){menuDon=0;paused=true;Pt.goster()}}
 let menuDon=0,Pt={acik:false}
 const cash$=()=>'<span class="c">'+I.coin+nf(s.cash)+'</span>',gem$=()=>'<span class="c">'+I.gem+nf(s.gem)+'</span>',BACK=()=>`<button class="big" data-x>${L('don')}</button>`,hd=(t,c)=>`<div class="hd"><h2>${t}</h2><span class="cc">${c}</span></div>`
@@ -368,7 +368,7 @@ const etki=(k,l)=>k==='capacity'?capL(l):k==='shoes'?f1(spdL(l)):k==='oven'?f1(b
 const ok$=(a,b)=>`<s>${a}</s> → ${b}`
 function shop(){open(hd(L('gelistir'),cash$())+ups.map((u,i)=>{const l=s[u[0]],c=costOf(i);return `<button class="row" data-i="${i}" ${s.cash<c?'disabled':''}><span class="ic">${I[u[3]]}</span><span><b>${L('u_'+u[0])}${sv(l)}</b><small>${L('d_'+u[0],etki(u[0],l)+' → '+etki(u[0],l+(AR?K.ADIM:1)))}</small>${kat(l)}</span><span class="buy">${I.coin+nf(c)}</span></button>`}).join('')+BACK())}
 const seg=(d,a,on)=>`<div class="seg">${a.map((n,i)=>`<button data-${d}="${i}" class="${on===i?'on':''}">${n}</button>`).join('')}</div>`
-function settings(){open(`<h2>${L('ayarlar')}</h2><p class="lb">${L('dil')}</p>${seg('l',DILAD,DILLER.indexOf(dil()))}<p class="lb">${L('kalite')}</p>${seg('q',[L('oto'),L('yuksek'),'4K'],s.q)}<p class="lb">${L('ses')}</p>${seg('m',[L('acik'),L('kapali')],+s.silent)}${s.noads?`<p class="lb">${L('i_reklamsiz')}: <b>${L('alindi')}</b></p>`:`<button class="big egg" data-b="reklamsiz">${I.noad}${L('i_reklamsiz')} · ${G.fiyatlar.reklamsiz||MAGAZA[0].ornek}</button><p style="margin:8px 0">${L('reklamsizD')}</p>`}<p class="lb">${L('oyuncu')}: <b>${s.ad}</b></p>${G.android?`<button class="ln" data-r="1">${L('geriYukle')}</button><button class="ln" data-r="2">${L('gizlilik')}</button>`:''}${BACK()}`,true)}
+function settings(){open(`<h2>${L('ayarlar')}</h2><p class="lb">${L('dil')}</p><select data-dl>${DILLER.map((k,i)=>`<option value="${i}" ${k===dil()?'selected':''}>${DILAD[i]}</option>`).join('')}</select><p class="lb">${L('kalite')}</p>${seg('q',[L('oto'),L('yuksek'),'4K'],s.q)}<p class="lb">${L('ses')}</p>${seg('m',[L('acik'),L('kapali')],+s.silent)}${s.noads?`<p class="lb">${L('i_reklamsiz')}: <b>${L('alindi')}</b></p>`:`<button class="big egg" data-b="reklamsiz">${I.noad}${L('i_reklamsiz')} · ${G.fiyatlar.reklamsiz||MAGAZA[0].ornek}</button><p style="margin:8px 0">${L('reklamsizD')}</p>`}<p class="lb">${L('oyuncu')}: <b>${s.ad}</b></p>${G.android?`<button class="ln" data-r="1">${L('geriYukle')}</button><button class="ln" data-r="2">${L('gizlilik')}</button>`:''}${BACK()}`,true)}
 let win=null
 // Gerçek mal varlığı: nakit + işletme + varlıklar (sunucu ile aynı hesap)
 const servet=()=>s.cash+Vr.isletmeDeger(s.own,s.sube)+s.varlik.reduce((t,q)=>t+Vr.deger(q),0)
@@ -469,7 +469,6 @@ art.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;unlo
   else if(d.b)cevrimici()?G.satinAl(d.b):say(L('netYok'))
   else if(d.g){tryOn=d.g;fx(0,1.2);again(()=>market())}
   else if('c'in d){const q=CAT[tab].find(q=>q[0]===tryOn);if(!q)return;if(!has(tab,q)){if(q[2]?s.cash<q[2]:s.gem<q[1]){if(q[2])return b.textContent=L('eksik',q[2]-s.cash);market('paket');return}q[2]?s.cash-=q[2]:s.gem-=q[1];s.items.push(tab+':'+q[0]);fx(2);buzz(40)}s.wear[tab]=q[0];if(tab==='outfit')delete s.koz.kiy;fx(1);save();again(()=>market())}
-  else if(d.l){s.lang=DILLER[+d.l];save();ready=false;yenile()}
   else if(d.r)d.r==='1'?G.geriYukle():G.gizlilik()
   else if('e'in d){s.gem-=EGG;const pool=Mo.petInfo.map((q,i)=>[i,q[2]]).filter(q=>!s.pets.includes(q[0]));let n=Math.random()*pool.reduce((m,q)=>m+q[1],0),k=pool[0][0];for(const q of pool){n-=q[1];if(n<=0){k=q[0];break}}s.pets.push(k);s.pl[k]=1;if(s.pets.length===1)s.pet=k;addPet();fx(2);buzz(40);save();petPanel();art.style.animation='none'}
   else if(d.h){const kas=d.h[0]==='k',i=kas?d.h:+d.h,own=kas?(i==='k'?s.own.kasiyer:1):s.hire.includes(i),c=own?lvCost(i,d.u):kas?CFG.kasiyer:hireCost();if(s.cash<c)return;s.cash-=c;s.st.gelis++;if(own){const q=d.u==='c'?s.lc:s.lv;q[i]=(q[i]||1)+1}else{s.lv[i]=1;kas?s.own.kasiyer=1:(s.hire.push(i),s.lc[i]=1)}fx(2,own?1.15:1);buzz(30);save();again(hirePanel)}
@@ -479,6 +478,7 @@ art.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;unlo
   else if(d.n){const g=s.gorev[+d.n];if(!g||gorevN(g)<g.h)return;s.cash+=g.p;s.gem+=g.e;s.gorev.splice(+d.n,1);gorevYeni();s.sezon.p=(s.sezon.p||0)+5;fx(2);buzz(40);save();again(gorevPanel)}
   else if(d.i){const i=+d.i,c=costOf(i);if(s.cash<c)return;s.cash-=c;if(AR){AR.yaz('g',ups[i][0]);s[ups[i][0]]+=K.ADIM}else s[ups[i][0]]++;s.st.gelis++;fx(2,1.1,.7);buzz(25);save();again(shop)}
   else if(d.q){s.q=+d.q;ratio=0;size();save();settings()}else if(d.m){s.silent=d.m==='1';fx(0);save();settings()}}
+art.onchange=e=>{if('dl'in e.target.dataset){s.lang=DILLER[+e.target.value];save();ready=false;yenile()}}
 sec.onclick=e=>{if(e.target===sec&&!sec.className)close()}
 if(AR)$('main').classList.add('arena');if(!OZELLIK.menu||AR)$('#ev').hidden=true;$('#ev').innerHTML=I.ev;$('#ev').onclick=()=>{unlock();save();Pt.ac('ana')};$('#mkt').innerHTML=I.shop;$('#mkt').onclick=()=>{unlock();tryOn=null;market(tab==='paket'?'outfit':tab);art.style.animation=''};E.gem.onclick=()=>{unlock();market('paket');art.style.animation=''};$('#offer').onclick=()=>{unlock();if(of)teklifPanel()};E.gor.onclick=()=>{unlock();gorevPanel();art.style.animation=''};E.pet.onclick=()=>{unlock();petPanel();art.style.animation=''};$('#gear').innerHTML=I.gear;$('#gear').onclick=()=>{unlock();settings()};E.up.onclick=()=>{unlock();shop();art.style.animation=''}
 const jy=$('#joy')

@@ -1,6 +1,8 @@
 // Her satır: anahtar:[Türkçe, English, Deutsch]. Yeni dil için DILLER'e ekle ve her satıra bir metin daha yaz.
 import {METIN} from './metin.js'
-export const DILLER=['tr','en','de'],DILAD=['Türkçe','English','Deutsch']
+import {EK1,BALON} from './diller1.js'
+import {EK2} from './diller2.js'
+export const DILLER=['tr','en','de','fr','es','pt','ru','ar'],DILAD=['Türkçe','English','Deutsch','Français','Español','Português','Русский','العربية']
 const X={
 bolum:['Bölüm','Level','Level'],tepsi:['tepsi','trays','Bleche'],sonraHediye:['{n} tepsi sonra hediye','Gift in {n} trays','Geschenk in {n} Blechen'],
 birak:['BIRAK','DROP','ABLEGEN'],sat:['SAT','SELL','VERKAUF'],kasaZ:['KASA','CASH','KASSE'],calisanlarZ:['ÇALIŞANLAR','STAFF','PERSONAL'],dolu:['DOLU','FULL','VOLL'],
@@ -30,6 +32,7 @@ w_klasik:['Klasik şef','Classic chef','Klassisch'],w_kot:['Kot önlük','Denim 
 w_toque:['Şef şapkası','Chef hat','Kochmütze'],w_yok:['Şapkasız','No hat','Ohne Hut'],w_kep:['Kep','Cap','Kappe'],w_bere:['Bere','Beanie','Mütze'],w_hasir:['Hasır şapka','Straw hat','Strohhut'],w_kulaklik:['Kulaklık','Headphones','Kopfhörer'],w_fotr:['Fötr','Fedora','Fedora'],w_kurabiyesapka:['Kurabiye şapka','Cookie hat','Kekshut'],w_tac:['Taç','Crown','Krone'],
 w_siyah:['Klasik','Classic','Klassisch'],w_beyaz:['Beyaz spor','White sneaker','Weiße Sneaker'],w_bilekli:['Bilekli','High-top','High-Top'],w_kosu:['Neon koşu','Neon runner','Neon-Läufer'],w_bot:['Kışlık bot','Winter boot','Winterstiefel'],w_loafer:['Loafer','Loafer','Loafer'],w_paten:['Paten','Roller skates','Rollschuhe'],w_altinayak:['Altın kanat','Golden wings','Goldflügel']}
 for(const s of METIN.split('\n')){const [k,...a]=s.split('|');X[k]=a}
+for(const s of (EK1+'\n'+EK2).split('\n')){const [k,...a]=s.split('|');X[k].push(...a)}
 // Sırada bekleyenlerin baloncukları
 const B={
 bekler:[['😋 Mis gibi kokuyor','🙂 Sıra bana geliyor','🤤 Acıktım!','🍪 Taze mi bunlar?','😄 Çok merak ettim','👋 Kolay gelsin usta','☀️ Ne güzel yer','🥰 Buraya bayılıyorum','🧐 Kaç tane alsam?'],['😋 Smells amazing','🙂 Almost my turn','🤤 So hungry!','🍪 Are they fresh?','😄 Can’t wait','👋 Hi, chef!','☀️ Lovely place','🥰 I love it here','🧐 How many should I get?'],['😋 Das duftet!','🙂 Gleich bin ich dran','🤤 So ein Hunger!','🍪 Sind die frisch?','😄 Ich freu mich','👋 Hallo, Chef!','☀️ Schön hier','🥰 Ich liebe es hier','🧐 Wie viele nehm ich?']],
@@ -37,6 +40,7 @@ bos:[['😕 Bitti mi yoksa?','⏳ Daha çok var mı?','😴 Ayakta uyuyacağım'
 kizgin:[['😤 Çok bekledim!','😠 Hadi ama!'],['😤 I’ve waited ages!','😠 Come on!'],['😤 Ich warte ewig!','😠 Na los!']],
 mutlu:[['😍 Harika!','🙏 Eline sağlık','😋 Nefis!','💛 Yine gelirim'],['😍 Wonderful!','🙏 Thank you!','😋 Delicious!','💛 See you again'],['😍 Wunderbar!','🙏 Danke!','😋 Lecker!','💛 Bis bald']],
 vip:[['👑 En iyisinden isterim','💎 Para dert değil'],['👑 Only the best','💎 Money’s no issue'],['👑 Nur das Beste','💎 Geld spielt keine Rolle']]}
+for(const k in B)B[k].push(...BALON[k])
 let n=0;export const dilSec=l=>{const k=l||(typeof navigator!=='undefined'?navigator.language.slice(0,2):'tr');n=Math.max(0,DILLER.indexOf(k));if(!DILLER.includes(k))n=l?0:1;if(typeof document!=="undefined")document.documentElement.lang=DILLER[n]}
 export const dil=()=>DILLER[n]
 export const L=(k,o)=>{let s=(X[k]||[k,k,k])[n];if(o!==undefined)s=s.replace('{n}',o);return s}
