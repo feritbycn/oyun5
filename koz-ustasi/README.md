@@ -5,8 +5,9 @@
 - **Oynamak için:** `index.html` dosyasını güncel Chrome ile aç. Tek dosyadır, internet gerektirmez.
 - **Android:** Actions > Koz Ustasi Debug APK > son çalışma > `Koz-Ustasi` çıktısını indir.
 - **Kontrol:** Parmağını sürükleyerek yürü ya da gitmek istediğin yere dokun. Klavyede yön tuşları veya WASD, mola için Esc.
-- **Geliştirmeler:** Yerdeki karelerin üstünde dur. Çanta, Izgara, Çırak ve Asansör vardır.
-- **Bölümler:** İlk 5 bölüm kolaydır: siparişler küçük, pişirme hızlı, geliştirmeler yarı fiyatına, müşteriler sabırlı. 6. bölümden sonra müşterilerin sabrı sınırlıdır.
+- **Geliştirmeler:** Yerdeki karelerin üstünde dur. Çanta, Izgara, Çırak, Asansör, 2. Tezgâh ve Kasiyer bölüm bölüm açılır (sırasıyla 1, 2, 3, 5, 7 ve 10. bölüm).
+- **Asansör:** Sokak siparişindeki sayı kadar hamburger bırak. Dolunca iner, parayla döner.
+- **Bölümler:** İlk 5 bölüm kolaydır: siparişler küçük, pişirme hızlı, müşteriler sabırlı. 6. bölümden sonra müşterilerin sabrı sınırlıdır.
 - **Grafik kalitesi:** Duraklat menüsünden Akıcı, Otomatik veya 4K. 4K güçlü telefon ister.
 
 ## Klasörler
@@ -26,6 +27,6 @@ npm test
 npm run derle
 ```
 
-`npm run derle` hem `index.html` dosyasını hem Android içindeki kopyayı yeniler. `npm test` ilk 12 bölümü otomatik oyuncuyla oynatır. Zorluk ayarları `kaynak/sim.js` içindedir.
+`npm run derle` hem `index.html` dosyasını hem Android içindeki kopyayı yeniler. `npm test` ilk 15 bölümü otomatik oyuncuyla oynatır. Zorluk, fiyat ve açılma ayarları `kaynak/sim.js` içindedir (`PADS`, `goal`, `cookTime`, `serveTime`).
 
 3D çizim için [three.js](https://threejs.org) (MIT lisansı) kullanılır.

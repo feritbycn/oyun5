@@ -3,12 +3,12 @@ import { Sim, STATIONS, PADS, EASY_LEVELS } from './sim.js';
 import * as T from './textures.js';
 import { Batch, Human, humanGeo, burgerGeo, steakGeo, pattyGeo, cashGeo, part, merge, box, cyl, ball } from './models.js';
 import { audio, unlock, suspend, play } from './ses.js';
-const $ = id => document.getElementById(id), KEY = 'koz-ustasi-v2', { sin, cos, min, max, PI, abs, floor } = Math, rnd = T.rnd;
+const $ = id => document.getElementById(id), KEY = 'koz-ustasi-v3', { sin, cos, min, max, PI, abs, floor } = Math, rnd = T.rnd;
 const lerp = THREE.MathUtils.lerp, cl = THREE.MathUtils.clamp;
 
 // ---- Kayıt ----
 let saved = null, quality = 'auto';
-try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!saved) { const o = JSON.parse(localStorage.getItem('koz-ustasi-v1') || 'null'); if (o) saved = { level: o.level, cash: o.cash, up: o.up }; } } catch {}
+try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); for (const k of ['koz-ustasi-v1', 'koz-ustasi-v2']) localStorage.removeItem(k); } catch {}
 if (saved) { audio.muted = !!saved.mute; quality = saved.quality || 'auto'; }
 const sim = new Sim(saved, onEvent);
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ ...sim.data(), mute: audio.muted, quality })); } catch {} }
@@ -136,6 +136,9 @@ const ropes = [0, 1].map(i => { const m = new THREE.Mesh(cyl(.02, .02, 1, 6), ne
   bs.forEach(([x, z, a, h, d], i) => { if (!a) return; const c = ['#d9c3a8', '#c89d86', '#cfcabd', '#a9b4b5', '#d8b48c'][i % 5]; st.add(M.city, new THREE.BoxGeometry(a, h, d), c, { p: [x, STREET + h / 2, z] }); st.add(M.matte, box(a + .4, .4, d + .4, .05), '#ddd6ca', { p: [x, STREET + h + .1, z] }); st.add(M.steel, box(1.6, 1, 1.2, .05), '#fff', { p: [x + a * .2, STREET + h + .7, z - d * .2] }); });
 }
 st.flush();
+// 2. tezgâh: satın alınınca görünür
+const counter2 = new THREE.Group(); scene.add(counter2); { const b = new Batch(counter2), x = -3, z = -3.75; b.add(M.wood, box(2.7, .92, .85, .03), '#fff', { p: [x, .46, z] }); for (let i = 0; i < 5; i++) b.add(M.wood, box(.05, .8, .05, .01), '#c48a5b', { p: [x - 1.2 + i * .6, .46, z + .43] }); b.add(M.stone, box(2.9, .09, 1.08, .035, 3), '#fff', { p: [x, .965, z] }); b.add(M.dark, box(.42, .05, .35, .02), '#fff', { p: [-4.1, 1.03, z] }); b.add(M.dark, box(.5, .36, .05, .03), '#fff', { p: [-4.1, 1.3, z], r: [-.25, 0, 0] }); b.add(M.plain, box(.44, .3, .02, .015), '#ffc65a', { p: [-4.1, 1.305, z + .03], r: [-.25, 0, 0] });
+  for (const i of [-4.3, -1.7]) b.add(M.dark, box(.05, 1.7, .05, .01), '#fff', { p: [i, 1.8, z - .4] }); for (let i = 0; i < 7; i++) b.add(M.matte, box(.4, .05, .8, .02), i % 2 ? '#f4ead9' : w.green, { p: [-4.2 + i * .4, 2.7, z - .25], r: [.3, 0, 0] }); b.flush(); }
 
 // ---- Et yığını ve ürün havuzları ----
 const sg = steakGeo(), burgerM = std({ roughness: .55 }), fatM = std({ color: 0xf6e5d3, roughness: .45 }), meatM = std({ map: T.steakTop(), roughness: .32 }), pattyM = std({ roughness: .6 }), cashM = std({ roughness: .8 });
@@ -157,7 +160,8 @@ const mk = (g, s) => { const h = new Human(g, M.human, s); scene.add(h.mesh); re
 const hero = mk(humanGeo({ skin: sk[0], shirt: '#f7f3ea', pants: '#2c3036', hair: '#3b2417', style: 'chef', apron: '#c4412a', collar: '#c4412a', trim: '#ffc65a', beard: 1 }), 1.2);
 const helpGeo = humanGeo({ skin: sk[2], shirt: '#e9e3d6', pants: '#3a4048', hair: '#231812', style: 'cap', capColor: '#23564a', apron: '#23564a', short: 1 }), helpers = [];
 const people = new Map(), leaving = [];
-const slot = i => i < 5 ? { x: 3.6 - i * 1.15, z: -4.95 } : i < 10 ? { x: -.95 + (i - 5) * 1.15, z: -6 } : { x: 4.2 - (i - 10) * 1.15, z: -6.95 };
+const slot2 = i => ({ x: -2.1 - i % 3 * 1.05, z: i < 3 ? -4.95 : -6 }), slot = i => i < 5 ? { x: 3.6 - i * 1.15, z: -4.95 } : i < 10 ? { x: -.95 + (i - 5) * 1.15, z: -6 } : { x: 4.2 - (i - 10) * 1.15, z: -6.95 };
+const cashier = mk(humanGeo({ skin: sk[4], shirt: '#ffffff', pants: '#2c3036', hair: '#5b321d', style: 'bun', apron: '#23564a', short: 1 }), 1.08); cashier.pos.set(-.6, 0, -3.02); cashier.mesh.rotation.y = PI;
 const crowd = [[9.6, 3.4], [10.2, 1.9], [9.7, .4], [10.5, -.7], [8.7, 4.6], [-3, 10.2], [3, 9.8], [1.9, 10.1]].map(([x, z], i) => { const h = mk(looks[(i * 3 + 1) % 8]); h.pos.set(x, STREET + .03, z); h.mesh.rotation.y = i < 5 ? Math.atan2(X1 + 1.6 - x, 1.2 - z) : i * 1.7; return h; });
 
 // ---- Geliştirme alanları ----
@@ -166,12 +170,13 @@ const icons = [
   g => { g.beginPath(); g.moveTo(0, -48); g.bezierCurveTo(12, -18, 44, -4, 34, 24); g.bezierCurveTo(26, 48, -26, 48, -34, 24); g.bezierCurveTo(-40, 4, -14, -4, 0, -48); g.fill(); },
   g => { g.beginPath(); g.arc(0, -20, 21, 0, 7); g.fill(); g.beginPath(); g.roundRect(-36, 8, 72, 36, 18); g.fill(); },
   g => { g.beginPath(); g.roundRect(-40, 24, 80, 16, 5); g.fill(); g.lineWidth = 11; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, 14); g.lineTo(0, -40); g.moveTo(-22, -18); g.lineTo(0, -40); g.lineTo(22, -18); g.stroke(); }];
-const pads = PADS.map((o, i) => { const c = T.canvas(512, 420, () => {}), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 1.6), new THREE.MeshStandardMaterial({ map: t, roughness: .6, transparent: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -PI / 2; m.position.set(o.x, .012, o.z); m.receiveShadow = true; scene.add(m); return { c, t, m, key: '' }; });
+icons.push(g => { g.beginPath(); g.roundRect(-46, -18, 92, 18, 6); g.fill(); g.fillRect(-38, 4, 12, 38); g.fillRect(26, 4, 12, 38); g.beginPath(); g.moveTo(-34, -22); g.quadraticCurveTo(0, -62, 34, -22); g.fill(); }, g => { g.beginPath(); g.roundRect(-40, -6, 80, 48, 8); g.fill(); g.fillRect(-30, -40, 60, 26); });
+const pads = PADS.map((o, i) => { const c = T.canvas(512, 420, () => {}), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.95 * o.k, 1.6 * o.k), new THREE.MeshStandardMaterial({ map: t, roughness: .6, transparent: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -PI / 2; m.position.set(o.x, .012, o.z); m.receiveShadow = true; scene.add(m); return { c, t, m, key: '' }; });
 function drawPads() {
-  pads.forEach((q, i) => { const cost = sim.price(i), paid = sim.s.paid[i], ok = cost && sim.s.cash + paid >= cost, n = sim.s.up[i], key = [cost, paid, ok, n].join(); if (key === q.key) return; q.key = key; const g = q.c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 512, 420);
-    g.beginPath(); g.roundRect(8, 8, 496, 404, 46); g.fillStyle = !cost ? '#23564a' : '#262421'; g.fill(); g.save(); g.clip(); if (cost) { g.fillStyle = '#2f8f58'; g.fillRect(0, 420 * (1 - paid / cost), 512, 420); } g.restore(); g.lineWidth = 12; g.strokeStyle = ok ? '#7fe3a1' : '#fff3dd'; g.stroke();
-    g.fillStyle = g.strokeStyle = '#fff3dd'; g.save(); g.translate(256, 104); g.scale(1.25, 1.25); icons[i](g); g.restore(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff3dd'; g.font = '800 62px system-ui,sans-serif'; g.fillText(PADS[i].name, 256, 222); g.font = '900 88px system-ui,sans-serif'; g.fillStyle = ok ? '#8dffb4' : '#ffc65a'; g.fillText(cost ? (cost - paid) + ' ₺' : 'TAMAM', 256, 312);
-    for (let k = 0; k < PADS[i].max; k++) { g.beginPath(); g.arc(256 + (k - (PADS[i].max - 1) / 2) * 38, 380, 11, 0, 7); g.fillStyle = k < n ? '#ffc65a' : '#ffffff33'; g.fill(); } q.t.needsUpdate = true; });
+  pads.forEach((q, i) => { const cost = sim.price(i), lock = cost && !sim.open(i), paid = sim.s.paid[i], ok = cost && !lock && sim.s.cash + paid >= cost, n = sim.s.up[i], key = [cost, paid, ok, n, lock].join(); q.m.visible = i < 4 || cost > 0; if (key === q.key) return; q.key = key; const g = q.c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 512, 420);
+    g.beginPath(); g.roundRect(8, 8, 496, 404, 46); g.fillStyle = !cost ? '#23564a' : '#262421'; g.fill(); g.save(); g.clip(); if (cost) { g.fillStyle = '#2f8f58'; g.fillRect(0, 420 * (1 - paid / cost), 512, 420); } g.restore(); g.lineWidth = 12; g.strokeStyle = ok ? '#7fe3a1' : lock ? '#8a8279' : '#fff3dd'; g.stroke(); g.globalAlpha = lock ? .6 : 1;
+    g.fillStyle = g.strokeStyle = '#fff3dd'; g.save(); g.translate(256, 104); g.scale(1.25, 1.25); icons[i](g); g.restore(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff3dd'; g.font = '800 62px system-ui,sans-serif'; g.fillText(PADS[i].name, 256, 222); g.font = '900 88px system-ui,sans-serif'; g.globalAlpha = 1; if (lock) g.font = '900 72px system-ui,sans-serif'; g.fillStyle = ok ? '#8dffb4' : lock ? '#e8ddcd' : '#ffc65a'; g.fillText(lock ? 'Bölüm ' + sim.needLevel(i) : cost ? (cost - paid) + ' TL' : 'TAMAM', 256, 312);
+    for (let k = 0; k < PADS[i].cost.length; k++) { g.beginPath(); g.arc(256 + (k - (PADS[i].cost.length - 1) / 2) * 38, 380, 11, 0, 7); g.fillStyle = k < n ? '#ffc65a' : '#ffffff33'; g.fill(); } q.t.needsUpdate = true; });
 }
 // hedef halkası ve ok
 const ring = new THREE.Mesh(new THREE.RingGeometry(.52, .62, 48), new THREE.MeshBasicMaterial({ color: 0xffc65a, transparent: true, opacity: .9, depthWrite: false })); ring.rotation.x = -PI / 2; scene.add(ring);
@@ -194,7 +199,7 @@ const tag = cls => { const e = document.createElement('div'); e.className = 'tag
 const txt = (e, t) => { if (e._t !== t) { e._t = t; e.innerHTML = t; } };
 let W = 1, H = 1;
 function place(e, x, y, z, show = true) { if (show) { pv.set(x, y, z).project(camera); show = pv.z < 1 && abs(pv.x) < 1.15 && abs(pv.y) < 1.1; } if (e.hidden === show) e.hidden = !show; if (show) e.style.transform = `translate(${((pv.x + 1) * W / 2).toFixed(1)}px,${((1 - pv.y) * H / 2).toFixed(1)}px) translate(-50%,-50%)`; }
-const orders = [0, 1, 2].map(() => tag('order')), tStock = tag('chip'), tTill = tag('chip'), tGrill = tag('chip'), tLift = tag('chip'), tHand = tag('chip'), pops = Array.from({ length: 12 }, () => ({ e: tag('pop'), t: 0 }));
+const orders = [0, 1, 2].map(() => tag('order')), tStock = tag('chip'), tTill = tag('chip'), tGrill = tag('chip'), tLift = tag('chip'), tHand = tag('chip'), tStock2 = tag('chip'), tTill2 = tag('chip'), order2 = tag('order first'), pops = Array.from({ length: 12 }, () => ({ e: tag('pop'), t: 0 }));
 function pop(x, y, z, t, c = '#ffc65a') { const p = pops.reduce((a, b) => a.t < b.t ? a : b); Object.assign(p, { x, y, z, t: 1.15 }); p.e.style.color = c; txt(p.e, t); }
 let bannerT = 0, tipT = 0; function banner(a, b) { $('banner').innerHTML = `<b>${a}</b>${b}`; $('banner').hidden = false; $('banner').classList.remove('on'); void $('banner').offsetWidth; $('banner').classList.add('on'); bannerT = 2.6; }
 function tip(t, d = 1.8) { txt($('tip'), t); tipT = d; }
@@ -206,16 +211,18 @@ function onEvent(type, e) {
   if (type === 'meat') { fly('steak', { x: -6 + Math.random() * .6, y: .9, z: e.a.z }, () => hand(e.a)); if (me) play('pick'); }
   if (type === 'toGrill') { fly('steak', hand(e.a), { x: G[0] + (Math.random() - .5) * 1.4, y: 1, z: G[1] }); play('sizzle'); if (Math.random() < .4) burst(G[0], 1.1, G[1], 2, coal, 1.4); }
   if (type === 'fromGrill') { fly('burger', { x: G[0] + 1.4, y: 1.2, z: G[1] }, () => hand(e.a)); if (me) play('pick'); }
-  if (type === 'toDesk') { fly('burger', hand(e.a), desk()); if (me) play('put'); }
+  if (type === 'toDesk') { fly('burger', hand(e.a), e.two ? { x: -2.6 + Math.random() * .8, y: 1.1, z: -3.7 } : desk()); if (me) play('put'); }
   if (type === 'cooked') { fly('burger', { x: G[0] + .3, y: 1.05, z: G[1] }, { x: G[0] + 1.42, y: 1.1, z: G[1] }); if (Math.random() < .3) burst(G[0], 1.1, G[1], 2, coal, 1.4); }
-  if (type === 'cash') { const f = e.lift ? { x: X1 + .8, y: .3, z: 1.2 } : { x: .35, y: 1.2, z: -3.7 }; for (let i = 0; i < min(10, 1 + e.n / 20); i++) setTimeout(() => fly('cash', f, () => ({ x: e.a.x, y: 1.6, z: e.a.z })), i * 45); pop(e.a.x, 3, e.a.z, '+' + e.n + ' ₺', '#8dffb4'); play('cash'); }
+  if (type === 'cash') { const f = e.two ? { x: -3.7, y: 1.2, z: -3.7 } : e.lift ? { x: X1 + .8, y: .3, z: 1.2 } : { x: .35, y: 1.2, z: -3.7 }; for (let i = 0; i < min(10, 1 + e.n / 20); i++) setTimeout(() => fly('cash', f, () => ({ x: e.a.x, y: 1.6, z: e.a.z })), i * 45); pop(e.a.x, 3, e.a.z, '+' + e.n + ' TL', '#8dffb4'); play('cash'); if (e.lift) tip('Teslimat tamam! Birazdan yeni sipariş gelir.', 2.5); }
   if (type === 'pay') { fly('cash', { x: sim.player.x, y: 1.4, z: sim.player.z }, { x: PADS[e.i].x, y: .05, z: PADS[e.i].z }, .8); }
-  if (type === 'buy') { const o = PADS[e.i]; burst(o.x, .3, o.z, 40); pop(o.x, 2.4, o.z, o.name + ' geliştirildi!'); play('buy'); hero.cheer = .9; save(); }
-  if (type === 'liftGo') { for (let i = 0; i < min(8, e.n); i++) fly('burger', hand(e.a), { x: X1 + 1.3, y: .1, z: 1.2 }); play('buy'); }
-  if (type === 'liftBack') play('sale');
-  if (type === 'sale') { const h = people.get(e.q.id); pop(e.q.vip ? 3 : 2.6, 2.7, -4.6, (e.q.vip ? 'VIP +' : '+') + e.n + ' ₺', '#8dffb4'); play('sale'); if (h) { h.got = e.q.n; h.h.cheer = .7; leaving.push(h); people.delete(e.q.id); } }
+  if (type === 'buy') { const o = PADS[e.i]; burst(o.x, .3, o.z, 40); pop(o.x, 2.4, o.z, o.name + (sim.s.up[e.i] === 1 ? ' açıldı!' : ' geliştirildi!')); play('buy'); hero.cheer = .9; save(); }
+  if (type === 'toLift') { fly('burger', hand(e.a), { x: X1 + 1.3, y: .1, z: 1.2 }); if (me) play('put'); }
+  if (type === 'cashier') { pop(-.6, 2.7, -3, '+' + e.n + ' TL', '#8dffb4'); cashier.cheer = .4; play('cash'); }
+  if (type === 'liftGo') { tip('Asansör sokağa iniyor. Para birazdan yukarıda!', 3); play('buy'); }
+  if (type === 'liftBack') { tip('Asansör döndü, parayı al!', 2.5); play('sale'); }
+  if (type === 'sale') { const h = people.get(e.q.id); pop(e.q.big ? -2.4 : 2.6, 2.7, -4.6, (e.q.vip ? 'VIP +' : '+') + e.n + ' TL', '#8dffb4'); play('sale'); if (h) { h.got = e.q.n; h.h.cheer = .7; leaving.push(h); people.delete(e.q.id); } }
   if (type === 'angry') { const h = people.get(e.q.id); if (h) { leaving.push(h); people.delete(e.q.id); } tip('Müşteri beklemekten sıkıldı. Kasada stok bulundur!', 2.4); }
-  if (type === 'level') { setTimeout(setMood, 500); const l = sim.s.level; banner('Bölüm ' + l, `Ödül +${e.bonus} ₺` + (l === EASY_LEVELS + 1 ? '<br>Artık müşterilerin sabrı sınırlı!' : '')); hero.cheer = 1.6; burst(sim.player.x, 2.6, sim.player.z, 60, null, 4.5); play('buy'); save(); }
+  if (type === 'level') { setTimeout(setMood, 500); const l = sim.s.level; banner('Bölüm ' + l, `Ödül +${e.bonus} TL` + (e.news.length ? '<br>Yeni: ' + e.news.join(', ') : '') + (l === EASY_LEVELS + 1 ? '<br>Artık müşterilerin sabrı sınırlı!' : '')); hero.cheer = 1.6; burst(sim.player.x, 2.6, sim.player.z, 60, null, 4.5); play('buy'); save(); }
 }
 
 // ---- Kontroller: sürükle = yürü, dokun = oraya git ----
@@ -226,14 +233,14 @@ $('c').addEventListener('pointermove', e => { if (!ptr || e.pointerId !== ptr.id
 const lift0 = e => { if (!ptr || e.pointerId !== ptr.id) return; const q = ptr; stop(); if (!q.drag && e.type === 'pointerup' && !paused) { ray.setFromCamera(new THREE.Vector2(q.x / W * 2 - 1, 1 - q.y / H * 2), camera); const p = ray.ray.intersectPlane(plane, new THREE.Vector3()); if (p) sim.target = aim(p.x, p.z); } };
 function stop() { ptr = null; sim.stick = { x: 0, z: 0 }; $('stick').hidden = true; }
 $('c').addEventListener('pointerup', lift0); $('c').addEventListener('pointercancel', lift0); $('c').addEventListener('contextmenu', e => e.preventDefault());
-function aim(x, z) { if (x < -4.9) return { ...STATIONS.meat }; if (z < -2.7) return { ...STATIONS.desk }; if (x > 5.4) return { ...STATIONS.lift }; if (x > -1.7 && x < 1.7 && z > -.8 && z < 1.4) return { ...STATIONS.grill }; const p = PADS.find(p => abs(p.x - x) < 1 && abs(p.z - z) < .9); return p ? { x: p.x, z: p.z } : { x: cl(x, -4.6, 5.3), z: cl(z, -2.75, 5.3) }; }
+function aim(x, z) { if (x < -4.9) return { ...STATIONS.meat }; if (z < -2.9) return { ...(sim.desk2Open() && x < -1.4 ? STATIONS.desk2 : STATIONS.desk) }; if (x > 5.4) return { ...STATIONS.lift }; if (x > -1.7 && x < 1.7 && z > -.8 && z < 1.4) return { ...STATIONS.grill }; const p = PADS.find((p, i) => (i < 4 || sim.price(i)) && abs(p.x - x) < p.k && abs(p.z - z) < .9 * p.k); return p ? { x: p.x, z: p.z } : { x: cl(x, -4.6, 5.3), z: cl(z, -2.5, 5.3) }; }
 addEventListener('keydown', e => { if (e.key === 'Escape') return menu(!paused); keys[e.code] = true; unlock(); }); addEventListener('keyup', e => { keys[e.code] = false; });
 function keyStick() { const x = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0), y = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0); if (!ptr?.drag) sim.stick = world(x, y); }
 let asking = false;
 function menu(on) { paused = on; asking = false; stop(); for (const k in keys) keys[k] = false; save(); $('overlay').hidden = !on; if (on) { suspend(); $('title').textContent = 'Köz Ustası'; $('info').innerHTML = 'Parmağını sürükleyerek yürü ya da gitmek istediğin yere dokun. Eti ızgaraya, hamburgeri kasaya götür. Yerdeki kareler üstünde durdukça geliştirme satın alır.'; $('gfx').hidden = false; $('resume').textContent = 'Devam et'; $('restart').textContent = 'Sıfırla'; } else unlock(); }
 window.menu = menu;
 $('pause').onclick = () => menu(true); $('resume').onclick = () => asking ? menu(true) : menu(false);
-$('restart').onclick = () => { if (!asking) { asking = true; $('title').textContent = 'İlerleme silinsin mi?'; $('info').textContent = 'Bölümün, paran ve geliştirmelerin silinir. Bu işlem geri alınamaz.'; $('gfx').hidden = true; $('restart').textContent = 'Sil'; $('resume').textContent = 'Vazgeç'; return; } wiped = true; try { localStorage.removeItem(KEY); localStorage.removeItem('koz-ustasi-v1'); } catch {} location.reload(); };
+$('restart').onclick = () => { if (!asking) { asking = true; $('title').textContent = 'İlerleme silinsin mi?'; $('info').textContent = 'Bölümün, paran ve geliştirmelerin silinir. Bu işlem geri alınamaz.'; $('gfx').hidden = true; $('restart').textContent = 'Sil'; $('resume').textContent = 'Vazgeç'; return; } wiped = true; try { localStorage.removeItem(KEY); } catch {} location.reload(); };
 let wiped = false;
 const mute = () => { $('won').style.display = audio.muted ? 'none' : ''; $('woff').style.display = audio.muted ? '' : 'none'; $('sound').setAttribute('aria-pressed', !audio.muted); }; mute();
 $('sound').onclick = () => { audio.muted = !audio.muted; unlock(); mute(); play('pick'); save(); };
@@ -257,7 +264,8 @@ function view(dt, t) {
   const s = sim.s, p = sim.player; for (const k in pools) for (const m of pools[k]) m.count = 0;
   hero.pos.set(p.x, 0, p.z); hero.turn(p.speed ? p.dir : hero.mesh.rotation.y, dt); hero.animate(dt, p.speed, p.r || p.b); stack(p.r ? 'steak' : 'burger', hero, p, p.r || p.b, p.r ? .1 : .29 * .9, t);
   while (helpers.length < sim.helpers.length) helpers.push(mk(helpGeo, 1.1)); sim.helpers.forEach((a, i) => { const h = helpers[i]; h.pos.set(a.x, 0, a.z); h.turn(a.speed ? a.dir : h.mesh.rotation.y, dt); h.animate(dt, a.speed, a.r || a.b); stack(a.r ? 'steak' : 'burger', h, a, a.r || a.b, a.r ? .1 : .27, t); });
-  sim.queue.forEach((q, i) => { let v = people.get(q.id); const g = slot(i); if (!v) { v = { h: mk(looks[q.style], 1.03 + q.style % 3 * .035) }; if (shown) v.h.pos.set(7, 0, -7.1); else v.h.pos.set(g.x, 0, g.z); people.set(q.id, v); } step(v.h, g.x, g.z, dt, i < 5 ? 0 : i < 10 ? .15 : -.1); });
+  counter2.visible = sim.desk2Open(); cashier.mesh.visible = s.up[5] > 0; if (cashier.mesh.visible) cashier.animate(dt, 0);
+  [...sim.queue, ...(counter2.visible ? sim.queue2 : [])].forEach((q, j) => { let v = people.get(q.id); const two = j >= sim.queue.length, i = two ? j - sim.queue.length : j, g = two ? slot2(i) : slot(i); if (!v) { v = { h: mk(looks[q.style], 1.03 + q.style % 3 * .035) }; if (shown) v.h.pos.set(7, 0, -7.1); else v.h.pos.set(g.x, 0, g.z); people.set(q.id, v); } step(v.h, g.x, g.z, dt, i < 5 ? 0 : i < 10 ? .15 : -.1); });
   for (let i = leaving.length - 1; i >= 0; i--) { const v = leaving[i], h = v.h; v.t = (v.t || 0) + dt; const out = v.t > .45; if (out) step(h, h.pos.z < -7.3 || v.o ? (v.o = 1, -5.6) : h.pos.x, v.o ? -7.55 : -7.55, dt, 0, 3.2, v.got); else h.animate(dt, 0, v.got); if (v.got) for (let k = 0; k < min(3, v.got); k++) put('burger', h.pos.x + sin(h.mesh.rotation.y) * .5, 1.12 + k * .26, h.pos.z + cos(h.mesh.rotation.y) * .5, 0); if (h.pos.x < -5.4) { scene.remove(h.mesh); h.mesh.skeleton.dispose(); leaving.splice(i, 1); } }
   crowd.forEach(h => h.animate(dt, 0)); shown = 1;
   // ızgara, tezgâh, para
@@ -265,6 +273,7 @@ function view(dt, t) {
   for (let i = 0; i < min(27, s.ready); i++) put('burger', G[0] + 1.42 - .24 + i % 2 * .48, .91 + floor(i / 6) * .24, G[1] - .36 + floor(i % 6 / 2) * .36, i, .82);
   for (let i = 0; i < min(36, s.stock); i++) put('burger', 1.05 + i % 6 * .52, 1.01 + floor(i / 12) * .28, -3.93 + floor(i % 12 / 6) * .4, i, .9);
   for (let i = 0; i < min(24, Math.ceil(s.till / 14)); i++) put('cash', .2 + i % 2 * .4, 1.01 + floor(i / 4) * .078, -3.88 + floor(i % 4 / 2) * .23);
+  for (let i = 0; i < min(18, s.stock2); i++) put('burger', -3.45 + i % 3 * .5 + .3, 1.01 + floor(i / 6) * .28, -3.93 + floor(i % 6 / 3) * .4, i, .9); for (let i = 0; i < min(12, Math.ceil(s.till2 / 14)); i++) put('cash', -3.68, 1.01 + floor(i / 2) * .078, -3.88 + i % 2 * .23);
   // asansör: aşağı in, satışı bitir, parayla dön
   const L = sim.lift, u = L.t ? 1 - L.t / L.total : 0, k = u < .42 ? u / .42 : u < .58 ? 1 : (1 - u) / .42, e = k * k * (3 - 2 * k); lift.position.y = STREET * e * .965; ropes.forEach(r => { const len = 2.75 - lift.position.y; r.scale.y = len; r.position.y = 2.75 - len / 2; });
   if (u < .5) for (let i = 0; i < min(24, L.crate); i++) put('burger', lift.position.x - .5 + i % 3 * .5, lift.position.y + .01 + floor(i / 9) * .3, 1.2 - .5 + floor(i % 9 / 3) * .5, i); else for (let i = 0; i < 10; i++) put('cash', lift.position.x - .4 + i % 2 * .45, lift.position.y + floor(i / 4) * .08, 1.0 + floor(i % 4 / 2) * .28);
@@ -278,7 +287,7 @@ function view(dt, t) {
   for (const m of smokes) { m.t = (m.t + dt * .33) % 1; const q = m.t; m.s.position.set(G[0] + sin(m.t * 5 + smokes.indexOf(m)) * .28, 1.1 + q * 2.6, G[1] - q * .55); m.s.scale.setScalar(.45 + q * 1.5); m.s.material.opacity = sin(q * PI) * .55 * (s.raw ? 1 : .12); m.s.material.rotation = q * 2 + smokes.indexOf(m); }
   bits.count = bitList.length; for (let i = bitList.length - 1; i >= 0; i--) { const b = bitList[i]; b.t -= dt; b.vy -= 9 * dt; b.x += b.vx * dt; b.y = max(.03, b.y + b.vy * dt); b.z += b.vz * dt; D.position.set(b.x, b.y, b.z); D.rotation.set(b.s + t * 6, b.s * 2, t * 4); D.scale.setScalar(max(0, min(1, b.t * 3))); D.updateMatrix(); bits.setMatrixAt(i, D.matrix); bits.setColorAt(i, b.c); if (b.t <= 0) bitList.splice(i, 1); } bits.instanceMatrix.needsUpdate = true; bits.instanceColor.needsUpdate = true;
   // yön gösterme
-  const hint = sim.hint(), g = typeof hint === 'number' ? PADS[hint] : STATIONS[hint], tall = { meat: 1.9, grill: 1.25, desk: 1.6, lift: 2 }[hint] || 1.6; hintAt = hint; const near = Math.hypot(g.x - p.x, g.z - p.z), far = near > .9 && !(typeof hint === 'string' && sim.at(p, hint));
+  const hint = sim.hint(), g = typeof hint === 'number' ? PADS[hint] : STATIONS[hint], tall = { meat: 1.9, grill: 1.25, desk: 1.6, desk2: 1.6, lift: 2 }[hint] || 1.6; hintAt = hint; const near = Math.hypot(g.x - p.x, g.z - p.z), far = near > .9 && !(typeof hint === 'string' && sim.at(p, hint));
   ring.visible = arrow.visible = far; ring.position.set(g.x, .025, g.z); ring.scale.setScalar(1 + .1 * sin(t * 5)); arrow.position.set(g.x, tall + .16 * sin(t * 5), g.z); arrow.rotation.y = t * 1.6;
   compass.visible = near > 2.2; const ang = Math.atan2(g.x - p.x, g.z - p.z); compass.position.set(p.x + sin(ang) * .95, .04, p.z + cos(ang) * .95); compass.rotation.y = ang;
   // kamera
@@ -291,15 +300,17 @@ function view(dt, t) {
 let first = true;
 function step(h, x, z, dt, face, v = 2.6, carry) { const dx = x - h.pos.x, dz = z - h.pos.z, d = Math.hypot(dx, dz), n = min(d, v * dt); if (d > .02) { h.pos.x += dx / d * n; h.pos.z += dz / d * n; h.turn(Math.atan2(dx, dz), dt, 9); } else h.turn(face, dt, 6); h.animate(dt, d > .04 ? v : 0, carry); }
 function hud(dt, t) {
-  const s = sim.s, p = sim.player, goal = sim.goal(); txt($('lv'), 'Bölüm ' + s.level); txt($('gc'), s.sold + '/' + goal); $('gb').style.transform = `scaleX(${s.sold / goal})`; txt($('cash'), s.cash.toLocaleString('tr-TR') + ' ₺');
+  const s = sim.s, p = sim.player, goal = sim.goal(); txt($('lv'), 'Bölüm ' + s.level); txt($('gc'), s.sold + '/' + goal); $('gb').style.transform = `scaleX(${s.sold / goal})`; txt($('cash'), s.cash.toLocaleString('tr-TR') + ' TL');
   orders.forEach((e, i) => { const q = sim.queue[i], v = people.get(q.id), pm = sim.patienceMax(), r = 1 - q.wait / pm; e.classList.toggle('vip', q.vip); e.classList.toggle('first', !i); txt(e, icon + q.n + (i || pm === Infinity ? '' : `<i class="${r < .35 ? 'low' : ''}"></i>`)); if (!i && pm !== Infinity) e.lastElementChild.style.transform = `scaleX(${max(0, r)})`; place(e, v.h.pos.x, 2.75 + .03 * sin(t * 3 + i), v.h.pos.z); });
-  txt(tStock, 'Tezgâh <b>' + s.stock + '</b>'); place(tStock, 3.9, .55, -3.2); txt(tTill, 'Para <b>' + s.till + ' ₺</b>'); place(tTill, .4, .55, -3.2, s.till > 0);
+  txt(tStock, 'Tezgâh <b>' + s.stock + '</b>'); place(tStock, 3.9, .55, -3.2); txt(tTill, 'Para <b>' + s.till + ' TL</b>'); place(tTill, .4, .55, -3.2, s.till > 0);
+  const two = sim.desk2Open(), b2 = two && people.get(sim.queue2[0].id); txt(tStock2, 'Paket <b>' + s.stock2 + '</b>'); place(tStock2, -2.2, .1, -3.1, two); txt(tTill2, 'Para <b>' + s.till2 + ' TL</b>'); place(tTill2, -4, .6, -3.2, two && s.till2 > 0); if (b2) txt(order2, icon + sim.queue2[0].n); place(order2, b2 ? b2.h.pos.x : 0, 2.75, b2 ? b2.h.pos.z : 0, !!b2);
   txt(tGrill, s.raw ? `Pişiyor <b>${s.raw}</b> · Hazır <b>${s.ready}</b>` : `Hazır <b>${s.ready}</b>`); place(tGrill, G[0] + .6, .25, G[1] + 1, s.raw + s.ready > 0);
-  const L = sim.lift; txt(tLift, !s.up[3] ? 'Asansör kapalı' : L.t ? Math.ceil(L.t) + ' sn' : L.paid ? `<b>${L.paid} ₺</b> hazır` : `<b>${sim.liftPrice()} ₺</b> / adet`); place(tLift, X1 + 1.3, 1.25, 1.2);
+  const L = sim.lift; txt(tLift, !s.up[3] ? (sim.open(3) ? 'Asansörü satın al' : `Asansör: Bölüm ${sim.needLevel(3)}`) : L.t ? `Teslimatta <b>${Math.ceil(L.t)} sn</b>` : L.paid ? `<b>${L.paid} TL</b> hazır, al!` : L.cool > 0 ? `Yeni sipariş <b>${Math.ceil(L.cool)} sn</b>` : `Sokak siparişi <b>${L.crate}/${sim.liftSize()}</b>`); place(tLift, X1 + .7, 1.25, 1.2);
   const n = p.r || p.b; txt(tHand, n >= sim.cap() ? '<b>DOLU</b>' : n + '/' + sim.cap()); place(tHand, p.x, 1.55 + (p.r ? .1 : .27) * n + .35, p.z, n > 0);
   for (const q of pops) { q.t = max(0, q.t - dt); if (q.t) q.e.style.opacity = min(1, q.t * 3); place(q.e, q.x, q.y + (1.15 - q.t) * .9, q.z, q.t > 0); }
   const combo = sim.time < sim.expiry && sim.combo > 1; $('combo').hidden = !combo; if (combo) txt($('combo'), 'Seri ×' + sim.combo); if (bannerT > 0 && (bannerT -= dt) <= 0) $('banner').hidden = true; drawPads(); tipT -= dt;
-  if (tipT <= 0) txt($('tip'), typeof hintAt === 'number' ? `${PADS[hintAt].name} geliştirmesi alınabilir. Karenin üstünde dur.` : hintAt === 'meat' ? (p.r ? 'Çantan dolana kadar bekle' : 'Et deposuna git') : hintAt === 'grill' ? (p.r ? 'Eti ızgaraya götür' : s.ready ? 'Hamburgerleri ızgaradan al' : 'Pişiyor, ızgaranın yanında bekle') : hintAt === 'lift' ? 'Asansördeki parayı al' : p.b ? 'Hamburgerleri kasaya götür' + (s.up[3] ? ' ya da asansöre bırak' : '') : 'Kasadaki parayı topla');
+  const empty = sim.at(p, 'lift') && s.up[3] && !p.b && sim.liftOpen();
+  if (tipT <= 0) txt($('tip'), empty ? 'Asansör hamburger bekliyor. Izgaradan al, buraya bırak.' : typeof hintAt === 'number' ? `${PADS[hintAt].name} için paran yetiyor. Karenin üstünde dur.` : hintAt === 'meat' ? (p.r ? 'Çantan dolana kadar bekle' : 'Et deposuna git') : hintAt === 'grill' ? (p.r ? 'Eti ızgaraya götür' : s.ready ? 'Hamburgerleri ızgaradan al' : 'Pişiyor, ızgaranın yanında bekle') : hintAt === 'lift' ? (p.b ? 'Hamburgerleri asansöre bırak' : 'Asansördeki parayı al') : p.b ? (hintAt === 'desk2' ? 'Hamburgerleri 2. tezgâha götür' : 'Hamburgerleri kasaya götür') : 'Kasadaki parayı topla');
 }
 let ready = false, last = 0; const step0 = 1 / 60;
 function advance(dt) { keyStick(); for (let r = dt; r > 0; r -= step0) sim.update(min(r, step0)); saveT += dt; if (saveT > 2) { saveT = 0; save(); } }
