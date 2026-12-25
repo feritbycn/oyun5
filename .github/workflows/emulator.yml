@@ -1,0 +1,28 @@
+name: Emulator denemesi
+on: { push: { branches: ['deneme/emulator'] } }
+permissions: { contents: read }
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - run: |
+          cp tools/emulator.mjs /tmp/
+          for p in eski:5b31a2735a5fd6abc056e358a61e4672de5ac14c yeni:73750452308868c682e4bcbf98b9d381715bd2d2; do git checkout -q -f ${p#*:}; sed -i "s#^def OYUN_SUNUCUSU.*#def OYUN_SUNUCUSU = ''#" app/build.gradle; sed -i 's#https://kurabiye.82-153-241-210.sslip.io##' app/src/main/assets/index.html; gradle -q :app:assembleDebug; cp app/build/outputs/apk/debug/app-debug.apk ${p%%:*}.apk; done
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 4096
+          script: node /tmp/emulator.mjs
