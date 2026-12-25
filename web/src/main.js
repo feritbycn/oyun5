@@ -441,9 +441,12 @@ addEventListener('pointerdown',e=>{dok=[e.clientX,e.clientY]},true)
 const ekran=q=>{v.set(...q).project(cam);return[clamp((v.x*.5+.5)*VW,20,VW-20),clamp((-v.y*.5+.5)*VH,70,VH-20)]}
 // Para ve elmas kutusu hareket etmez: zıplama efekti bazı telefonlarda kutuyu bir an ekrandan siliyordu
 const zipla=()=>{}
+// Uçan simgenin hedefi: o an ekranda görünen kutu (menü, giyinme ekranı ya da oyun)
+const gor=e=>e&&e.getBoundingClientRect().width>0
+function kutuBul(q){const m=$('#pat .pil[data-p='+q.e+']');if(gor(m))return m;if(gor($('#pat')))return null;const w=$('#wal').children[q.e==='gem'?1:0];return gor(w)?w:E[q.e]}
 function ucur(q,n,[x,y],hiz=1){
   if(az.matches||!E[q.e].animate){zipla(q,n);return 0}
-  const r=E[q.e].firstElementChild.getBoundingClientRect(),X=r.left+r.width/2,Y=r.top+r.height/2,buyuk=n>3
+  const hd=kutuBul(q);if(!hd)return 0;const r=hd.firstElementChild.getBoundingClientRect(),X=r.left+r.width/2,Y=Math.max(-20,r.top+r.height/2),buyuk=n>3
   for(let i=0;i<n&&ucan<40;i++){const o=document.createElement('i');o.className='uc';o.innerHTML=I[q.i];$('#uc').append(o);ucan++
     const a=Math.random()*6.28,R=buyuk?34+Math.random()*52:8,mx=x+Math.cos(a)*R,my=y+Math.sin(a)*R*.8-(buyuk?14:0),kx=(mx+X)/2+(Math.random()-.5)*110,ky=(my+Y)/2,T=(k,l,w)=>`translate(${k}px,${l}px) translate(-50%,-50%) scale(${w})`
     const an=o.animate([{transform:T(x,y,.4),opacity:0,easing:'cubic-bezier(.2,.9,.4,1)'},{transform:T(mx,my,1),opacity:1,offset:buyuk?.32:.18,easing:'cubic-bezier(.5,0,.8,.5)'},{transform:T(kx,ky,.8),opacity:1,offset:.68,easing:'cubic-bezier(.3,.4,.6,1)'},{transform:T(X,Y,.5),opacity:1}],{duration:(buyuk?820:560)*hiz,delay:i*38,fill:'both'})
@@ -459,7 +462,7 @@ function cuzdan(dt){
       const nokta=Array.isArray(src)?ekran(src):paused&&dok?dok:ekran([p.x,1.6,p.z]),kasa=Array.isArray(src)&&src[1]===1.2
       q.w=Math.max(q.w||0,ucur(q,kasa?1:k==='gem'?Math.min(12,3+q.b):Math.min(14,4+Math.ceil(Math.log2(q.b+1))),nokta));q.b=0;if(k==='cash')azT=.24}
     if((q.w=(q.w||0)-dt)<=0&&q.v!==s[k]){const f=s[k]-q.v;q.v=Math.abs(f)<1?s[k]:q.v+f*Math.min(1,dt*7)+Math.sign(f)*.4;if(f>0&&q.v>s[k])q.v=s[k]}
-    setT(q.s,nf(Math.round(q.v)))}
+    const yz=nf(Math.round(q.v));setT(q.s,yz);if(Pt.acik&&q.v!==q.son){const m=$('#pat .pil[data-p='+k+'] b');if(m){setT(m,yz)}}q.son=q.v}
   if(azT<=0||src==='yok'||!Array.isArray(src)||cz.cash.b===0)src=null}
 // ---- Günlük hediye ve çevrimdışı kazanç ----
 const bugun=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}

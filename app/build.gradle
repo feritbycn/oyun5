@@ -21,8 +21,8 @@ android {
         applicationId 'com.iskele.firin'
         minSdk 24
         targetSdk 36
-        versionCode 19
-        versionName "4.2.4"
+        versionCode 20
+        versionName "4.2.5"
         buildConfigField 'String', 'SUNUCU', "\"$OYUN_SUNUCUSU\""
     }
     buildFeatures { buildConfig true }
