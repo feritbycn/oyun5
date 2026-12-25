@@ -32,6 +32,7 @@ Bu adımlar senin hesaplarını gerektirir, kodla yapılamaz.
 | Kimlik | İçerik | Örnek fiyat |
 |---|---|---|
 | `reklamsiz` | Zorunlu reklamları kalıcı kaldırır | ₺99,99 |
+| `sezon_bileti` | O ayın sezon ödülleri | ₺79,99 |
 | `paket_baslangic` | 120 elmas, 500$, 15 dk 2x para ve hız | ₺49,99 |
 | `paket_hizli` | 30 elmas, 30 dk 2x hız ve yardımcı | ₺39,99 |
 | `paket_patron` | 350 elmas, 3000$, 60 dk bütün güçler | ₺149,99 |
@@ -135,9 +136,7 @@ Oyun artık sunucuda takma ad, isteğe bağlı ülke, ilerleme yedeği ve maç g
 
 Bunlar henüz oyunda yok. Etkisine göre sıraladım.
 
-1. **Bulut kaydı:** Play Games ile ilerleme telefon değişince kaybolmaz. Parayla elmas satacağın için önemli.
-2. **Satın alma doğrulaması:** Satışlar artarsa faturaları bir sunucuda doğrulamak hileyi engeller.
-3. **Yeni mekân:** İskele bitince dağ evi ya da çarşı; aynı kod, yeni görünüm.
-4. **Mevsim kostümleri:** Ramazan, bayram, yılbaşı için sınırlı süreli kıyafetler.
-5. **Paket servis:** Tekneyle gelen toplu sipariş, süreli ve yüksek ödüllü.
-6. **Sıralama tablosu:** Haftalık en çok satan.
+1. **Yeni mekân:** İskele bitince dağ evi ya da çarşı; aynı kod, yeni görünüm.
+2. **Mevsim kostümleri:** Ramazan, bayram, yılbaşı için sınırlı süreli kıyafetler.
+3. **Paket servis:** Tekneyle gelen toplu sipariş, süreli ve yüksek ödüllü.
+4. **Hesap silme düğmesi:** Çevrimiçi hesabı oyun içinden silme.
