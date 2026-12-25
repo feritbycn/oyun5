@@ -138,7 +138,7 @@ const steam=Array.from({length:14},(_,i)=>{const m=new THREE.Sprite(new THREE.Sp
 function zoneD(w,h,str,c,fs=.5){const m=decal(w,h,(g,w,h,on)=>{g.fillStyle=on?c:'rgba(255,255,255,.55)';g.beginPath();g.roundRect(.06,.06,w-.12,h-.12,.28);g.fill();g.lineWidth=.09;g.strokeStyle=on?'#fff':c;g.stroke();text(g,str,w/2,h/2+.03,fs,on?'#fff':'#4a3a2c')},{px:170});m.position.y=.02;S.add(m);return m}
 const dropD=zoneD(4.6,1.25,L('birak'),'#2f8a56');dropD.position.set(-3.2,.02,3.15)
 const tillD=zoneD(2.9,1.7,L('kasaZ'),'#d98a1f');tillD.position.set(4.15,.02,2.95);const sellD=zoneD(2.3,1.25,L('sat'),'#c8402f');sellD.position.set(.95,.02,3.15);const crewD=zoneD(2.3,1.3,L('calisanlarZ'),'#1f7f86',.33);crewD.position.set(4.95,.02,-2.4);S.remove(crewD)
-const panD=decal(3.7,.75,(g,w,h)=>{g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.roundRect(.04,.04,w-.08,h-.08,.24);g.fill();text(g,L('sonraHediye',goal()-s.pan),w/2,h/2+.03,.38,'#7a2f1b')},{px:190});panD.position.set(-.75,.024,-.12);S.add(panD)
+const panD=decal(3.7,.75,(g,w,h)=>{g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.roundRect(.04,.04,w-.08,h-.08,.24);g.fill();const z=L('sonraHediye',goal()-s.pan);text(g,z,w/2,h/2+.03,z.length>23?.28:.36,'#7a2f1b')},{px:190});panD.position.set(-.75,.024,-.12);S.add(panD)
 function padMesh(p){
   const m=decal(2.3,2.3,(g,w,h,a)=>{const f=a?.f||0,lock=false;g.fillStyle=lock?'rgba(70,62,54,.6)':'rgba(255,250,238,.95)';g.beginPath();g.roundRect(.08,.08,w-.16,h-.16,.34);g.fill()
     if(f){g.save();g.clip();g.fillStyle='#8fd6a2';g.fillRect(0,h*(1-f),w,h*f);g.restore()}
@@ -317,7 +317,7 @@ let adT=CFG.reklamIlk,adC=0,ofT=CFG.teklifIlk,of=null,ofL='',mute=()=>ac?.suspen
 function izle(cb,sonra){paused=true;save();mute();G.odullu(ok=>{unmute();last=performance.now();if(ok){adT=Math.max(adT,60);cb()}else say(L('reklamYok'));sonra?sonra():close()})}
 function zorunlu(){adC=0;adT=CFG.reklamAra;paused=true;joy=null;$('#joy').hidden=true;keys={};save();mute();G.gecis(()=>{unmute();close()})}
 function gelirTick(dt){
-  if(!s.noads){adT-=dt;if(adT<=0&&!adC)adC=CFG.reklamGeri;if(adC){adC-=dt;if(adC<=0)zorunlu()}}else adC=0
+  if(!s.noads){adT-=dt;if(adT<=0&&!adC&&!CFG.reklamSadeceBolumSonu)adC=CFG.reklamGeri;if(adC){adC-=dt;if(adC<=0)zorunlu()}}else adC=0
   if(of){of.t-=dt;if(of.t<=0){of=null;ofT=CFG.teklifAra}}
   else if((ofT-=dt)<=0){const c=TEKLIF.filter(o=>o.id!==ofL&&!(s.bst[o.id]>0)&&!(o.id==='kasiyer'&&s.own.kasiyer)&&s.pans>0);if(c.length){const o=c[Math.random()*c.length|0];ofL=o.id;of={o,t:CFG.teklifSure};fx(1,1.3,.3)}else ofT=20}}
 const ver=o=>{if(o.adet)s.gem+=o.adet;else s.bst[o.id]+=o.sure;fx(2);buzz(40);confetti(p.x,2,p.z,50);save()}
@@ -331,7 +331,7 @@ function hudGelir(){
 let bub=[],bubT=2
 function baloncuk(c,k){if(bub.some(b=>b.c===c))return;const e=document.createElement('div');e.className='bub'+(k==='mutlu'?' sag':'');e.textContent=balon(k);e.style.opacity=0;$('#over').append(e);bub.push({c,e,l:2.8,L:2.8,sag:k==='mutlu'})}
 function balonTick(dt){for(const b of bub){b.l-=dt;if(b.l<=0||b.c.dead)b.e.remove()}bub=bub.filter(b=>b.l>0&&!b.c.dead)
-  if((bubT-=dt)<=0){bubT=2.2+Math.random()*2.4;const a=queue.filter((c,i)=>i>0&&i<6&&!bub.some(b=>Math.abs(b.c.z-c.z)<1.3));if(a.length){const c=a[Math.random()*a.length|0];baloncuk(c,c.vip&&Math.random()<.6?'vip':queue[0].w8>patience()*.6&&patience()?'kizgin':!stock.length&&Math.random()<.5?'bos':'bekler')}}}
+  if((bubT-=dt)<=0){bubT=2.2+Math.random()*2.4;const a=queue.filter((c,i)=>i>0&&i<4&&!bub.some(b=>Math.abs(b.c.z-c.z)<1.3));if(a.length){const c=a[Math.random()*a.length|0];baloncuk(c,c.vip&&Math.random()<.6?'vip':queue[0].w8>patience()*.6&&patience()?'kizgin':!stock.length&&Math.random()<.5?'bos':'bekler')}}}
 // ---- Günlük hediye ve çevrimdışı kazanç ----
 const bugun=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function gunluk(){if(s.day===bugun()||!s.pans)return;const y=new Date();y.setDate(y.getDate()-1);const seri=s.day===y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate()?s.streak%7:0;open(`<h2>${L('gunluk')}</h2><p>${L('gunlukD')}</p><div class="days">${GUNLUK.map((g,i)=>`<div class="${i<seri?'done':i===seri?'on':''}"><small>${L('gun')} ${i+1}</small>${g[0]?I.coin:''}${g[1]?I.gem:''}<b>${g[0]&&g[1]?nf(g[0])+'+'+g[1]:g[0]||g[1]}</b></div>`).join('')}</div><button class="big" data-d="${seri}">${L('topla')}</button>`,true)}

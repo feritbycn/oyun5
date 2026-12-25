@@ -4,6 +4,7 @@ export const CFG={
   // --- Zorunlu (geçiş) reklam ---
   reklamIlk:240,             // oyun açıldıktan kaç saniye sonra ilk reklam
   reklamAra:210,             // sonraki reklamlar arası saniye
+  reklamSadeceBolumSonu:false, // true: oyun ortasında hiç çıkmaz, yalnızca bölüm bitince
   reklamGeri:5,              // köşedeki geri sayım
   // --- Ödüllü reklam teklifleri ---
   teklifIlk:40,teklifAra:55, // teklif düğmesi ne sıklıkla çıkar
