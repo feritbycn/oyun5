@@ -77,7 +77,7 @@ const outfits=[['#3f7cac','#2f3e56'],['#d9594c','#3b3f4c'],['#4b9b7c','#6b5644']
 export const guests=outfits.map((c,i)=>human({skin:skins[i*3%5],hair:hairs[i*5%6],top:c[0],bottom:c[1],trim:'#ffffff',shoe:i%2?'#3a2c26':'#d8d2c6',style:[0,1,3,2,5,4,0,1,3,5][i],hat:['#c8463f','#2d4a6b','#e8cf9a'][i%3]}))
 export const vips=guests.slice(0,3).map((_,i)=>human({skin:skins[i],hair:hairs[i],top:['#4a2e83','#8d1f3f','#17324f'][i],bottom:'#22222c',trim:'#ffc93c',shoe:'#1a1a1f',style:i%2,vip:true}))
 export const chef=()=>human({chef:true,stache:true,skin:'#f0bd97',hair:'#4a2a1a',top:'#ffffff',bottom:'#3a4356',apron:'#c8402f',scarf:'#c8402f',shoe:'#2a2422'})
-export const helper=()=>human({chef:true,skin:'#c98d63',hair:'#1f1714',top:'#f7f9fc',bottom:'#39424f',apron:'#1f7f86',scarf:'#f2b134',shoe:'#2a2422'})
+export const helper=(i=0)=>human({chef:true,skin:skins[(i+1)%5],hair:hairs[i%6],top:'#f7f9fc',bottom:'#39424f',apron:['#1f7f86','#d98a1f','#4f7d3a','#8c5ab0'][i],scarf:['#f2b134','#1f7f86','#c8402f','#f2b134'][i],shoe:'#2a2422'})
 export const cashier=()=>human({chef:true,skin:'#f3c9a8',hair:'#8d8a88',top:'#f7f0e4',bottom:'#4b3a3a',apron:'#6b4a8c',scarf:'#6b4a8c',shoe:'#2a2422'})
 
 // ---- Yiyecekler ----
@@ -162,8 +162,8 @@ export function mainDock(){
   for(const [x,z,s] of [[-5.5,-7.2,1],[-5.4,-8.1,1.1],[-5.6,-7.6,.95]]){k.ball('matte','#e9dcc3',.42*s,x,(x===-5.6?.95:.4)*s,z,{s:[1,1.05,.85]});k.cyl('matte','#e9dcc3',.16*s,.09*s,.16*s,x,(x===-5.6?1.42:.86)*s,z,{seg:12})}
   k.box('wood','#c08a58',.95,.7,.95,5.55,.36,-8.6,{r:.04}).box('wood','#b27d4d',.85,.6,.85,5.5,1.0,-8.65,{r:.04,ry:.3}).box('wood','#c99562',.8,.6,.8,5.6,.31,-7.55,{r:.04,ry:-.2})
   lamp(k,-6,6.1);lamp(k,6,6.1);lamp(k,5.95,-6.4)
-  plant(k,5.7,4.4,1.05);plant(k,-5.9,.4,.95,'#2f7d86');plant(k,5.8,.0,1.15);plant(k,-5.9,-6.2,1.1)
-  bollard(k,-5.95,3.2);bollard(k,5.9,-4.7)
+  plant(k,5.7,4.4,1.05);plant(k,-5.9,.4,.95,'#2f7d86');plant(k,5.85,-.62,.9);plant(k,-5.9,-6.2,1.1)
+  bollard(k,-5.95,3.2)
   // can simidi
   k.tor('gloss','#f6f2ea',.36,.11,3.65,.72,8,{seg2:12});for(let i=0;i<4;i++)k.tor('gloss','#d8412f',.36,.115,3.65,.72,8,{arc:.55,rz:i*PI/2+.5,seg:8,seg2:12})
   k.box('glass','#fff',5.6,.6,.05,-3.2,1.36,6.5,{r:.02})
@@ -179,3 +179,21 @@ export function rightWing(){
     for(const i of [-1,1]){k.cyl('gloss','#f6efe2',.3,.27,.09,x+i*1.05,.5,z,{seg:20}).cyl('metal','#2b3f47',.045,.045,.5,x+i*1.05,.25,z,{seg:10}).cyl('metal','#2b3f47',.2,.22,.04,x+i*1.05,.02,z,{seg:14})}
     k.cyl('gloss','#ffffff',.08,.06,.13,x+.3,.95,z+.2,{seg:14}).cyl('gloss','#ffffff',.17,.13,.03,x-.25,.9,z+.2,{seg:18});ao(g,x,z,1.6,1.6,.4)}
   lamp(k,13.8,-5.6);lamp(k,13.8,6.1);plant(k,13.6,.4,1.2,'#2f7d86');plant(k,7,-5.4,1);g.add(k.build());return g}
+
+// Temizlenecek çöp yığını, çalışan masası, hediye kutusu, hayvanlar
+export function trash(){const k=new Kit();for(const [x,z,s,c] of [[-.55,.1,.62,'#2f3d3a'],[.5,.15,.68,'#26332f'],[0,-.4,.8,'#35463f']]){k.ball('gloss',c,s,x,s*.72,z,{s:[1,.88,.95]});k.cyl('gloss',c,.17*s,.09,.2,x,s*1.42,z,{seg:10});k.tor('matte','#c9a25a',.09,.03,x,s*1.36,z,{rx:PI/2,seg:12,seg2:6})}
+  for(let i=0;i<22;i++){const q=i*2.4,d=.8+(i%4)*.13;k.box('matte',['#e9dcc3','#b98a5e','#d8d2c6','#8a5a36'][i%4],.16,.05,.11,Math.cos(q)*d,.03,Math.sin(q)*d*.75+.1,{ry:i,rz:.2*(i%3),r:.015,seg:1})}
+  return k.build()}
+export function desk(){const k=new Kit();k.box('wood','#a9693f',1.7,.85,.8,0,.43,0,{r:.06}).box('gloss','#fbf6ec',1.85,.1,.95,0,.9,0,{r:.04}).box('matte','#2f8a56',.42,.04,.55,-.5,.97,.05,{r:.01,ry:.15}).box('matte','#ffffff',.36,.02,.48,-.5,1,.05,{r:.005,ry:.15,seg:1}).cyl('gloss','#c8402f',.1,.08,.18,.55,1.04,.1,{seg:16}).box('matte','#f2b134',.3,.08,.22,.12,.99,.1,{r:.02})
+  k.box('wood','#8a5a36',.1,1.9,.1,-.8,.95,-.6,{r:.02}).box('wood','#8a5a36',.1,1.9,.1,.8,.95,-.6,{r:.02});for(let i=0;i<3;i++){const x=-.5+i*.5;k.cyl('gloss','#ffffff',.13,.13,.12,x,1.72,-.5,{seg:14}).ball('gloss','#ffffff',.17,x,1.86,-.5,{seg:12,s:[1,.75,1]}).box('matte',['#1f7f86','#d98a1f','#c8402f'][i],.34,.6,.06,x,1.28,-.52,{r:.03})}k.box('wood','#8a5a36',1.8,.1,.1,0,1.62,-.6,{r:.02});return k.build()}
+export function gift(){const k=new Kit();k.box('gloss','#e0568a',.8,.6,.8,0,.3,0,{r:.05}).box('gloss','#ee7aa6',.9,.17,.9,0,.66,0,{r:.05}).box('gloss','#ffd257',.17,.78,.93,0,.39,0,{r:.02}).box('gloss','#ffd257',.93,.78,.17,0,.39,0,{r:.02});for(const i of [-1,1])k.tor('gloss','#ffc22e',.15,.05,i*.16,.87,0,{rz:i*.5,s:[1.2,.8,1]});return k.build()}
+export const petInfo=[['Kedi',1.1,40,'#e39a4a'],['Köpek',1.2,30,'#b88a5a'],['Martı',1.3,20,'#f4f6f8'],['Kaplumbağa',1.5,10,'#5fa362']]
+export function pet(i){
+  const k=new Kit(),S='skin',c=petInfo[i][3],eye=(y,z,d)=>{for(const s of [-1,1]){k.ball(S,'#1d1512',.035,s*d,y,z,{seg:8});k.ball(S,'#fff',.012,s*d+.008,y+.015,z+.03,{seg:6})}},legs=(cl,h)=>{for(const x of [-.12,.12])for(const z of [-.2,.2])k.cyl(S,cl,.05,.045,h,x,h/2,z,{seg:10})}
+  if(i<2){legs(c,.24);k.ball(S,c,.2,0,.34,0,{s:[.95,.9,1.65]});k.ball(S,i?'#f3e3cf':'#fff1dd',.13,0,.29,.2,{s:[1,1,1]});k.ball(S,c,.19,0,.55,.34);k.ball(S,'#fff1dd',.1,0,.5,.47,{s:[1.1,.75,.8]});k.ball(S,'#4a2a22',.028,0,.53,.555,{seg:8});eye(.6,.49,.085)
+    for(const s of [-1,1])i?k.ball(S,'#7d5636',.09,s*.18,.55,.32,{s:[.5,1.5,.8]}):k.cyl(S,c,0,.075,.15,s*.11,.74,.31,{seg:8,rz:-s*.2})
+    k.add(S,new THREE.CapsuleGeometry(.04,.26,4,8),c,0,.5,-.42,{rx:-.6});if(!i)for(const z of [-.18,0,.18])k.tor(S,'#b9702a',.175,.022,0,.35,z,{s:[1,.95,1]})}
+  if(i===2){for(const s of [-1,1]){k.cyl(S,'#f0972b',.02,.02,.2,s*.07,.1,0,{seg:8});k.box(S,'#f0972b',.1,.02,.13,s*.07,.012,.04,{r:.008,seg:1});k.ball(S,'#9fb0bd',.17,s*.15,.36,-.04,{s:[.3,.65,1.5]})}k.ball(S,c,.2,0,.34,0,{s:[.85,.85,1.45]});k.ball(S,c,.14,0,.58,.2);k.cyl(S,'#f0972b',0,.045,.17,0,.57,.4,{rx:PI/2,seg:10});eye(.62,.3,.07)}
+  if(i===3){legs('#7fbf77',.14);k.ball(S,'#7fbf77',.13,0,.3,.42,{s:[1,.95,1.15]});eye(.35,.52,.065);k.add('gloss',new THREE.SphereGeometry(.32,20,10,0,6.283,0,PI/2),'#3f7a4a',0,.14,0,{s:[.95,1,1.15]});k.b.skin.push(...k.b.gloss);delete k.b.gloss;for(let q=0;q<7;q++){const an=q*1.047;k.ball(S,'#9ccf72',.07,q<6?Math.cos(an)*.19:0,q<6?.36:.45,q<6?Math.sin(an)*.22:0,{s:[1,.35,1],seg:8})}}
+  k.tor(S,'#c8402f',.115,.03,0,i===3?.27:i===2?.47:.44,i===3?.32:i===2?.16:.25,{rx:PI/2-.35,seg:16,seg2:6})
+  const g=new THREE.Group();g.add(one(k));g.scale.setScalar(1.25);return g}

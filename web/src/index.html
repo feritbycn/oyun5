@@ -9,7 +9,7 @@ main{position:fixed;inset:0;overflow:hidden}canvas{position:absolute;inset:0;wid
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}button:active{transform:scale(.96)}button:focus-visible{outline:3px solid #ffd35c;outline-offset:2px}
 svg{display:block;width:1.35em;height:1.35em;flex:none}
 #hud{position:absolute;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-.top{display:flex;gap:8px;align-items:flex-start;max-width:640px;margin:auto}
+.top{display:flex;gap:6px;align-items:flex-start;max-width:640px;margin:auto}
 .pill{background:rgba(24,30,36,.74);color:#fff;border-radius:16px;padding:8px 14px;min-height:44px;display:flex;align-items:center;gap:8px}
 #lv{flex:1;display:block;padding:7px 14px 10px;min-width:0}#lv div{display:flex;justify-content:space-between;gap:8px;font-size:14px;white-space:nowrap}#lv small{font-size:14px;color:#ffe3a6}
 #bar{height:8px;border-radius:9px;background:rgba(255,255,255,.2);margin-top:5px;overflow:hidden}#bar i{display:block;height:100%;width:0;border-radius:9px;background:#ffc545;transition:width .35s}
@@ -18,7 +18,12 @@ svg{display:block;width:1.35em;height:1.35em;flex:none}
 #tip{position:absolute;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 74px);transform:translateX(-50%);background:#fff8ea;color:#6b2f1a;border-radius:14px;padding:8px 16px;font-size:16px;white-space:nowrap;box-shadow:0 6px 18px rgba(20,30,40,.22)}
 #tip:empty{display:none}
 #up{pointer-events:auto;position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));background:#c8402f;color:#fff;border-radius:20px;padding:12px 18px;display:flex;gap:9px;align-items:center;font-size:17px;box-shadow:0 5px 0 #8f2a1d,0 12px 24px rgba(20,30,40,.3)}
-#up em{position:absolute;top:-7px;right:-5px;width:22px;height:22px;border-radius:50%;background:#ffc545;color:#5a2a10;font-style:normal;display:grid;place-items:center;font-size:15px}#up em[hidden]{display:none}
+#gem{font-size:17px;font-weight:800;padding-inline:10px}#gem svg{width:1.15em}
+#pet{pointer-events:auto;position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(max(20px,env(safe-area-inset-bottom)) + 70px);width:54px;height:54px;border-radius:18px;background:#1f7f86;color:#fff;display:grid;place-items:center;box-shadow:0 5px 0 #135258}#pet svg{width:28px;height:28px}
+.box svg{width:120px;height:120px;margin:10px auto;animation:pop .45s backwards}.rews{display:flex;gap:22px;justify-content:center}.gm{color:#1f7f86}
+.pets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pets div{background:#f3e3c7;border-radius:14px;padding:10px 2px;text-align:center}.pets .on{background:#fff;box-shadow:0 0 0 2px #1f7f86}.pets svg{width:36px;height:36px;margin:auto}.pets b{display:block;font-size:14px}.pets small{display:block;font-size:13px;color:#7a6654}
+.big.egg{background:#1f7f86;box-shadow:0 5px 0 #135258;display:flex;align-items:center;justify-content:center;gap:7px}.big.egg:disabled{background:#b9ab97;box-shadow:none}
+#pet em,#up em{position:absolute;top:-7px;right:-5px;width:22px;height:22px;border-radius:50%;background:#ffc545;color:#5a2a10;font-style:normal;display:grid;place-items:center;font-size:15px}#up em[hidden]{display:none}
 #over>*{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;white-space:nowrap}
 #bag{color:#fff;background:rgba(24,30,36,.74);border-radius:10px;padding:2px 9px;font-size:14px}#bag.full{background:#c8402f}
 #ord{background:#fff;border-radius:14px;padding:5px 11px 7px;box-shadow:0 5px 14px rgba(20,30,40,.25);font-size:18px}#ord span{display:flex;align-items:center;gap:5px}#ord svg{width:24px;height:24px}
@@ -40,9 +45,9 @@ h2{margin:0 0 4px;font-size:26px;font-weight:800;line-height:1.1}article p{margi
 .rew{display:inline-flex;gap:8px;align-items:center;font-size:30px;font-weight:800;color:#2f7a4d}
 .seg{display:flex;background:#f0e2ca;border-radius:14px;padding:4px;margin:6px 0 14px}.seg button{flex:1;min-height:44px;border-radius:11px;font-size:16px}.seg .on{background:#fff;color:#c8402f;box-shadow:0 2px 6px rgba(80,50,20,.18)}
 #load{position:absolute;inset:0;background:#1d6f86;color:#fff;display:grid;place-content:center;text-align:center;font-size:22px;transition:opacity .5s}
-@media(max-width:360px){#lv div{font-size:13px}#cash{font-size:17px}.pill{padding-inline:10px}}
+@media(max-width:380px){.pets b{font-size:12px;letter-spacing:-.02em}.pill{padding-inline:9px}#lv div{font-size:13px}#cash{font-size:17px}.pill{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){article,.stars .on{animation:none}}
 </style></head><body><main><canvas></canvas><div id="over"><div id="bag" hidden></div><div id="ord" hidden></div></div><div id="joy" hidden><i></i></div>
-<div id="hud"><div class="top"><div class="pill" id="lv"><div><span id="ln"></span><small id="lp"></small></div><div id="bar"><i></i></div></div><div class="pill" id="cash"></div><button class="pill" id="gear" aria-label="Ayarlar"></button></div><div id="tip"></div><button id="up"></button></div>
+<div id="hud"><div class="top"><div class="pill" id="lv"><div><span id="ln"></span><small id="lp"></small></div><div id="bar"><i></i></div></div><div class="pill" id="cash"></div><div class="pill" id="gem"></div><button class="pill" id="gear" aria-label="Ayarlar"></button></div><div id="tip"></div><button id="pet" aria-label="Hayvan dostlar"></button><button id="up"></button></div>
 <section hidden><article></article></section><div id="load">Fırın ısınıyor…</div></main>
 <script>__JS__</script></body></html>
