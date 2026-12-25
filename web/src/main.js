@@ -1,4 +1,4 @@
-import {yenile} from './devir.js'
+import {yenile,ortala} from './devir.js'
 import {HAFIF,THREE,M,T,water,decal,text,Kit,rnd} from './gfx.js'
 import * as Mo from './models.js'
 import {sounds} from './sounds.js'
@@ -366,7 +366,7 @@ function hud(hint){
   lanes.forEach((Q,qi)=>{const e=qi?E.ord2:E.ord,c=(!qi||s.own.kasa2)&&Q.q[0];e.hidden=!(c&&c.k>=0&&c.need>0&&c.v===0&&at(e,c.x,2.45,c.z,-2));if(!e.hidden){const P=patience();setH(e,'<span>'+food(Math.max(0,c.k))+'×'+c.need+(c.vip?' <b>2x</b>':'')+'</span>'+(P?'<u><i></i></u>':''));if(P){const b=e.querySelector('i'),k=1-c.w8/P;b.style.width=k*100+'%';b.style.background=k<.35?'#d8412f':k<.6?'#e9a83a':'#3f9d5a'}}})
   hudGelir();for(const a of floats){at(a.e,a.x,a.y,a.z);a.e.style.opacity=Math.min(1,a.l*2)}}
 const sec=$('section'),art=$('article')
-function open(h,mid){joy=null;$('#joy').hidden=true;keys={};paused=!AR||AR.bitti;sec.className=mid?'mid':'';art.dir=dil()==='ar'?'rtl':'ltr';art.innerHTML=h;sec.hidden=false;$('.tabs .on')?.scrollIntoView({inline:'center',block:'nearest'})}
+function open(h,mid){joy=null;$('#joy').hidden=true;keys={};paused=!AR||AR.bitti;sec.className=mid?'mid':'';art.dir=dil()==='ar'?'rtl':'ltr';art.innerHTML=h;sec.hidden=false;ortala($('.tabs .on'),$('.tabs'))}
 function close(){if(dress){dress=null;$('main').classList.remove('dress');giydir()}sec.hidden=true;paused=!!(AR&&AR.dur);last=performance.now();if(menuDon){menuDon=0;paused=true;Pt.goster()}}
 let menuDon=0,Pt={acik:false}
 const cash$=()=>'<span class="c">'+I.coin+nf(s.cash)+'</span>',gem$=()=>'<span class="c">'+I.gem+nf(s.gem)+'</span>',BACK=()=>`<button class="big" data-x>${L('don')}</button>`,hd=(t,c)=>`<div class="hd"><h2>${t}</h2><span class="cc">${c}</span></div>`
@@ -505,6 +505,7 @@ function size(){VW=innerWidth;VH=innerHeight;const L=Math.max(VW,VH),dpr=deviceP
   const sm=s.q===2?4096:s.q===1?3072:hafif?1024:2048;if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);sun.shadow.map?.dispose();sun.shadow.map=null}
   cam.aspect=VW/VH;cam.updateProjectionMatrix();camD=clamp(9.1/(2*Math.tan(cam.fov*Math.PI/360)*Math.min(cam.aspect,1)),17,30);if(paused&&cash1&&ready)draw(0)}
 addEventListener('resize',size)
+for(const e of [$('main'),document.documentElement,document.body])e.addEventListener('scroll',()=>{e.scrollLeft=e.scrollTop=0}) // ana ekran hiçbir zaman kaymaz
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save();setTimeout(yenile,600)}) // ekran kartı belleği dolarsa donmak yerine kaldığı yerden açılır
 // Her ~1,5 saniyede ortalama kare süresine bakar: önce çözünürlük, sonra ışık ve gölge azalır. Bir kez azalan geri artmaz (gidip gelme olmaz)
 function adapt(ms){if(s.q===1||s.q===2||ms>400||dur_>2)return;topl+=ms;if(++say_<90)return;const o=topl/say_;topl=say_=0
