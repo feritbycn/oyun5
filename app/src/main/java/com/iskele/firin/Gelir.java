@@ -30,7 +30,7 @@ public class Gelir implements PurchasesUpdatedListener {
     private final Set<String> islenen = Collections.synchronizedSet(new HashSet<>());
     private InterstitialAd gecis;
     private RewardedAd odullu;
-    private boolean sayfaHazir, gecisYukleniyor, odulluYukleniyor;
+    private boolean kapandi, sayfaHazir, gecisYukleniyor, odulluYukleniyor;
 
     Gelir(Activity a, WebView web) {
         this.a = a; this.web = web;
@@ -97,6 +97,34 @@ public class Gelir implements PurchasesUpdatedListener {
         a.runOnUiThread(() -> UserMessagingPlatform.showPrivacyOptionsForm(a, e -> {}));
     }
 
+    // ---------- Oyuncu sayacı (yönetim paneli) ----------
+    private static final Set<String> SUNUCULAR = new HashSet<>(Arrays.asList(
+        "firestore.googleapis.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com"));
+    private final java.util.concurrent.ExecutorService ag = java.util.concurrent.Executors.newSingleThreadExecutor();
+    /** Sayfanın kendi internet erişimi kapalıdır; yalnızca yukarıdaki Google adreslerine istek gönderilir. */
+    @JavascriptInterface public void istek(int no, String yontem, String adres, String govde, String jeton) {
+        ag.execute(() -> {
+            int durum = 0; String cevap = "";
+            java.net.HttpURLConnection c = null;
+            try {
+                java.net.URL u = new java.net.URL(adres);
+                if (!"https".equals(u.getProtocol()) || !SUNUCULAR.contains(u.getHost())) throw new java.io.IOException("izinsiz adres");
+                c = (java.net.HttpURLConnection) u.openConnection();
+                c.setConnectTimeout(8000); c.setReadTimeout(8000); c.setRequestMethod(yontem);
+                if (!jeton.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + jeton);
+                if (!govde.isEmpty()) {
+                    c.setDoOutput(true); c.setRequestProperty("Content-Type", "application/json");
+                    try (java.io.OutputStream o = c.getOutputStream()) { o.write(govde.getBytes("UTF-8")); }
+                }
+                durum = c.getResponseCode();
+                java.io.InputStream in = durum < 400 ? c.getInputStream() : c.getErrorStream();
+                if (in != null) try (Scanner s = new Scanner(in, "UTF-8").useDelimiter("\\A")) { cevap = s.hasNext() ? s.next() : ""; }
+            } catch (Exception e) { durum = 0; } finally { if (c != null) c.disconnect(); }
+            final String k = "window.agCevap&&agCevap(" + no + "," + durum + "," + JSONObject.quote(cevap) + ")";
+            a.runOnUiThread(() -> { if (!kapandi) web.evaluateJavascript(k, null); });
+        });
+    }
+
     // ---------- Satın alma ----------
     /** Oyun ekranı hazır olunca çağrılır; teslim ancak bundan sonra yapılır ki satın alım kaybolmasın. */
     @JavascriptInterface public void hazir() {
@@ -115,7 +143,7 @@ public class Gelir implements PurchasesUpdatedListener {
         gecisYukle(); odulluYukle();
         if (sayfaHazir && play.isReady()) alimlariTara();
     }
-    void kapat() { play.endConnection(); }
+    void kapat() { kapandi = true; ag.shutdown(); play.endConnection(); }
 
     private void urunleriAl() {
         List<QueryProductDetailsParams.Product> l = new ArrayList<>();

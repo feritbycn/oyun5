@@ -10,20 +10,34 @@ export const CFG={
   teklifIlk:40,teklifAra:55, // teklif düğmesi ne sıklıkla çıkar
   teklifSure:20,             // düğme kaç saniye ekranda kalır
   // --- Ekonomi ---
-  bolumKazanc:.05,           // her bölüm satışlara +%5
+  bolumKazanc:.03,           // her bölüm satışlara +%3
   bolumElmas:10,yumurta:10,
-  calisan:75,calisanArtis:1.5,calisanMax:10,calisanGelistir:60,
-  kasiyer:300,kasiyerGelistir:90,gelistirArtis:1.6,
+  calisan:75,calisanArtis:1.95,                 // işe alma: ilk fiyat ve her yeni kişide çarpan
+  calisanHiz:90,calisanKap:110,kasiyerHiz:160,  // çalışan geliştirme ilk fiyatları
+  gelistirArtis:1.42,                           // her seviyede fiyat bu kadar katlanır (sınır yok)
+  mola:220,molaArtis:1.5,hayvan:300,hayvanArtis:1.5,
+  kasiyer:350,
+  altinSans:.09,altinKat:5,                     // altın tepsi: çıkma olasılığı ve fiyat katı
+  // --- Şubeler (sınırsız) ---
+  sube:6000,subeArtis:2.1,subeGelir:4,subeGelirArtis:1.75,subeGelistir:.22,subeGelistirArtis:1.36,
   cevrimdisiDk:2,cevrimdisiMaxSaat:4 // oyun kapalıyken çalışan başına dakikada 2$
 }
 // Ürünler: sırayla açılır. firin 0 = büyük fırın, 1 = sol fırın
 export const URUN=[
   {id:'kurabiye',fiyat:1,ac:0,firin:0,h:.1},
-  {id:'donut',fiyat:2,ac:500,firin:1,h:.1},
-  {id:'kruvasan',fiyat:3,ac:1200,firin:0,h:.12},
-  {id:'cupcake',fiyat:5,ac:2600,firin:1,h:.17},
-  {id:'makaron',fiyat:7,ac:5500,firin:0,h:.14},
-  {id:'pasta',fiyat:10,ac:11000,firin:1,h:.16}]
+  {id:'donut',fiyat:2,ac:600,firin:1,h:.1},
+  {id:'kruvasan',fiyat:3,ac:3000,firin:0,h:.12},
+  {id:'cupcake',fiyat:5,ac:9000,firin:1,h:.17},
+  {id:'makaron',fiyat:7,ac:26000,firin:0,h:.14},
+  {id:'pasta',fiyat:10,ac:75000,firin:1,h:.16},
+  {id:'altin',fiyat:0,ac:0,firin:-1,h:.1}] // altın tepsi: fiyatı otomatik hesaplanır
+// Geliştirmeler: [kimlik, ilk fiyat, fiyat çarpanı, simge] — hepsi sınırsız
+export const GELISTIR=[['capacity',60,1.42,'bag'],['shoes',80,1.5,'shoe'],['oven',90,1.45,'oven'],['serve',100,1.45,'reg'],['vitrin',120,1.45,'vit'],['recipe',250,1.55,'book']]
+export const ALAN={temiz:25,kasa:700,teras:2500,kasa2:5000}
+// Şube türleri sırayla açılır, bitince baştan başlar
+export const SUBE=[['kahve','#7a4a2c'],['dondurma','#e87fa6'],['limonata','#e6b820'],['simit','#c9772c'],['waffle','#c8402f'],['cay','#1f7f86'],['balik','#2f6f9d'],['cicek','#5a9a48']]
+// Yönetim paneli veritabanı (Firebase web ayarı, gizli değildir)
+export const VERI={apiKey:'AIzaSyCmUa5FvdzOSmgdlTOkhtnA4Z66aLM9Fq8',projectId:'buspuzzle-f7c84',koleksiyon:'kurabiye',saniye:90,surum:'3.1'}
 // Ödüllü reklam teklifleri (sure: saniye)
 export const TEKLIF=[
   {id:'para',sure:90,ikon:'coin'},{id:'hiz',sure:90,ikon:'bolt'},{id:'yardimci',sure:120,ikon:'chef'},

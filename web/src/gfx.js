@@ -119,10 +119,10 @@ export function text(g,str,x,y,size,fill='#fff',weight=800){g.font=`${weight} ${
 
 export const water=new THREE.ShaderMaterial({
   uniforms:{t:{value:0},nm:{value:T.waveN},ca:{value:T.caustic},deep:{value:new THREE.Color()},shal:{value:new THREE.Color()},sky:{value:new THREE.Color()},sunC:{value:new THREE.Color()},sunD:{value:new THREE.Vector3()},
-    rects:{value:Array.from({length:4},()=>new THREE.Vector4(0,0,-1,-1))},glow:{value:0}},
+    rects:{value:Array.from({length:6},()=>new THREE.Vector4(0,0,-1,-1))},glow:{value:0}},
   vertexShader:`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-  fragmentShader:`precision highp float;varying vec3 w;uniform float t,glow;uniform sampler2D nm,ca;uniform vec3 deep,shal,sky,sunC,sunD;uniform vec4 rects[4];
-  float sd(vec2 p){float d=99.;for(int i=0;i<4;i++){vec4 r=rects[i];if(r.z<0.)continue;vec2 q=abs(p-r.xy)-r.zw;d=min(d,length(max(q,0.))+min(max(q.x,q.y),0.));}return d;}
+  fragmentShader:`precision highp float;varying vec3 w;uniform float t,glow;uniform sampler2D nm,ca;uniform vec3 deep,shal,sky,sunC,sunD;uniform vec4 rects[6];
+  float sd(vec2 p){float d=99.;for(int i=0;i<6;i++){vec4 r=rects[i];if(r.z<0.)continue;vec2 q=abs(p-r.xy)-r.zw;d=min(d,length(max(q,0.))+min(max(q.x,q.y),0.));}return d;}
   void main(){
     vec2 p=w.xz;
     vec3 a=texture2D(nm,p*.055+vec2(t*.012,t*.018)).xyz*2.-1.,b=texture2D(nm,p*.13+vec2(-t*.022,t*.011)).xyz*2.-1.;

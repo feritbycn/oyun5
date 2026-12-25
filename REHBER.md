@@ -49,12 +49,26 @@ GitHub'dan inen deneme APK'sında Play ürünleri bulunmadığı için "Ücretsi
 - Yumurtadan çıkan hayvanlar şansa bağlı ve elmas parayla alınabiliyor. Olasılıkların görünür kalması gerekir, oyunda yazıyor.
 - Hedef kitlende 13 yaş altı varsa çocuklara yönelik ek reklam kuralları uygulanır.
 
-## 3. Sık yapılacak değişiklikler
+## 3. Yönetim paneli
+
+Panel adresi: `https://feritbycn.github.io/oyun5/admin/`. Şu an online, bugün aktif, yeni, toplam oyuncu, bugün izlenen reklam, reklam izleyen kişi ve oyuncu listesi görünür. Oyuncuya tıklayınca ayrıntısı açılır, para ve elmas gönderebilirsin.
+
+İlk kurulum (bir kez):
+1. GitHub'da `oyun5` deposu > **Settings > Pages** > Source: *Deploy from a branch*, Branch: `main`, klasör: `/ (root)` > **Save**. Adres birkaç dakikada açılır.
+2. Firebase Console > `buspuzzle-f7c84` > **Firestore > Rules**. `firebase/kurabiye.rules` dosyasının içeriğini `match /players/{uid} {` satırının hemen üstüne yapıştır, **Publish**'e bas. Başka satır silme.
+3. Panele Bus Puzzle'daki yönetici Google hesabınla gir.
+
+Oyuncu bilgisi anonimdir (rastgele ad, bölüm, para, reklam sayısı). Yine de gizlilik politikanda ve Play Console > Veri güvenliği bölümünde belirt. Veriler Bus Puzzle ile aynı Firebase projesinde, ayrı `kurabiye` koleksiyonunda durur ve ücretsiz kotayı paylaşır. Oyuncu sayısı çok artarsa `config.js` > `VERI.saniye` değerini büyüt ya da ayrı proje aç.
+
+## 4. Sık yapılacak değişiklikler
 
 - **Reklam sıklığı:** `reklamIlk` (ilk reklam, 240 sn), `reklamAra` (sonrakiler, 210 sn), `reklamGeri` (geri sayım, 5 sn).
 - **Teklif düğmesi:** `teklifAra` (ne sıklıkla, 55 sn), `teklifSure` (ekranda kalma, 20 sn). Ödül süreleri `TEKLIF` listesinde.
 - **Alma süresi:** `alma: 1` (alanda durma saniyesi).
-- **Bölüm başına kazanç:** `bolumKazanc: .05` (%5).
+- **Bölüm başına kazanç:** `bolumKazanc: .03` (%3).
+- **Geliştirme fiyatları:** `GELISTIR` listesi: `[kimlik, ilk fiyat, her seviyede çarpan, simge]`. Çarpanı büyütürsen oyun zorlaşır.
+- **Alan fiyatları:** `ALAN` ve `URUN` listeleri. **Şubeler:** `sube` (ilk fiyat), `subeArtis` (her yeni şubede çarpan), `subeGelir` (saniyede kazanç).
+- **Altın tepsi:** `altinSans` (.09 = %9), `altinKat` (5 kat).
 
 ### Yeni ürün eklemek
 1. `foods.js` içine modelini yaz ve `FOOD` listesinin sonuna ekle.
@@ -74,14 +88,13 @@ GitHub'dan inen deneme APK'sında Play ürünleri bulunmadığı için "Ücretsi
 ### Yeni baloncuk yazısı
 `i18n.js` içindeki `B` bölümü: `bekler`, `bos` (vitrin boş), `kizgin`, `mutlu`, `vip`.
 
-## 4. Sıradaki önerilerim
+## 5. Sıradaki önerilerim
 
 Bunlar henüz oyunda yok. Etkisine göre sıraladım.
 
-1. **Görevler:** "100 kurabiye sat", "3 tepsi donut bitir" gibi günlük 3 görev, ödülü elmas. Oyuncuyu geri getiren en güçlü ek.
-2. **Bulut kaydı:** Play Games ile ilerleme telefon değişince kaybolmaz. Parayla elmas satacağın için önemli.
-3. **Satın alma doğrulaması:** Satışlar artarsa faturaları bir sunucuda doğrulamak hileyi engeller.
-4. **Yeni mekân:** İskele bitince dağ evi ya da çarşı; aynı kod, yeni görünüm.
-5. **Mevsim kostümleri:** Ramazan, bayram, yılbaşı için sınırlı süreli kıyafetler.
-6. **Paket servis:** Tekneyle gelen toplu sipariş, süreli ve yüksek ödüllü.
-7. **Sıralama tablosu:** Haftalık en çok satan.
+1. **Bulut kaydı:** Play Games ile ilerleme telefon değişince kaybolmaz. Parayla elmas satacağın için önemli.
+2. **Satın alma doğrulaması:** Satışlar artarsa faturaları bir sunucuda doğrulamak hileyi engeller.
+3. **Yeni mekân:** İskele bitince dağ evi ya da çarşı; aynı kod, yeni görünüm.
+4. **Mevsim kostümleri:** Ramazan, bayram, yılbaşı için sınırlı süreli kıyafetler.
+5. **Paket servis:** Tekneyle gelen toplu sipariş, süreli ve yüksek ödüllü.
+6. **Sıralama tablosu:** Haftalık en çok satan.
