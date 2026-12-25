@@ -223,7 +223,9 @@ function update(dt){
   // Fırınlar: tepsi tamamen boşalınca yenisi kayarak gelir
   for(const o of s.own.donut?[0,1]:[0])if(!left35(o)){wait[o]-=dt;if(wait[o]<=0){const m=menu(o);bIx[o]=(bIx[o]+1)%m.length;s.bake[o]=m[bIx[o]];if(s.pans>5&&Math.random()<CFG.altinSans){s.bake[o]=6;say(L('altinCikti',CFG.altinKat),3);fx(2,1.2);confetti(o?-11.1:0,1.5,-3,60)}sign(o);tray[o].fill(t);slide[o]=t;fx(1,.8,.5)}}
   // Hayvan şefi takip eder
-  if(petG){const d=hyp(p.x-petP.x,p.z-petP.z);if(d>1.5)moveTo(petP,p.x,p.z,Math.min(runV()*1.02,d*2.6),dt);else petP.v=0;petG.position.set(petP.x,(onTray(petP)>=0?.23:0)+Math.abs(Math.sin(t*11))*.09*Math.min(1,petP.v),petP.z);petG.rotation.y=petP.face}
+  if(petG){const d=hyp(p.x-petP.x,p.z-petP.z),q=petP;if(d>1.95)q.go=true;if(d<1.35)q.go=false;q.s=(q.s||0)+((q.go?Math.min(runV()*1.08,.8+(d-1)*3.4):0)-(q.s||0))*Math.min(1,dt*7)
+    if(q.s>.08&&d>.9){const f=Math.atan2(p.x-q.x,p.z-q.z);turn(q,f,dt*.6);q.x+=Math.sin(q.face)*q.s*dt;q.z+=Math.cos(q.face)*q.s*dt}else{q.s=0;if(d>.4)turn(q,Math.atan2(p.x-q.x,p.z-q.z),dt*.25)}
+    if(d>14){q.x=p.x+1;q.z=p.z+1}q.v=q.s;q.y=lerp(q.y||0,onTray(q)>=0?.23:0,Math.min(1,dt*14));petG.position.set(q.x,q.y,q.z);petG.rotation.y=q.face}
   // Müşteriler
   const kX=(k,x)=>Math.abs(p.x-x)<1.2&&p.z>2.3,me=kX(0,.95)
   for(const k in s.bst)if(s.bst[k]>0)s.bst[k]=Math.max(0,s.bst[k]-dt)
@@ -274,7 +276,7 @@ function draw(dt){
   cam.position.copy(look).addScaledVector(dir,camD);cam.lookAt(look);sun.target.position.copy(look);sun.position.copy(look).addScaledVector(cur.p,1.6);sea.position.x=look.x
   water.uniforms.t.value=t
   const pose=(a,carry)=>{a.g.position.set(a.x,a.y||0,a.z);a.g.rotation.y=a.face;Mo.animate(a.g,dt,a.v,carry,t)}
-  pose(p,bag.length);for(const w of ws)pose(w,w.bag.length);acik().forEach(Q=>Q.q.forEach(c=>pose(c,c.got>0)));if(cash2)Mo.animate(cash2,dt,0,false,t+2);if(mudur)Mo.animate(mudur,dt,0,false,t+1);subG.forEach(g=>g.userData.n.forEach((m,i)=>Mo.animate(m,dt,0,i>0&&Math.sin(t*.4+i*2)>0,t+i)));gone.forEach(c=>pose(c,c.ok));cash1.visible=!!cashierOn();Mo.animate(cash1,dt,0,false,t);gift.rotation.y=Math.sin(t*1.5)*.15;gift.position.y=.02+Math.abs(Math.sin(t*2.5))*.06*(s.pan/goal()>.7?1.6:.5)
+  pose(p,bag.length);for(const w of ws)pose(w,w.bag.length);acik().forEach(Q=>Q.q.forEach(c=>pose(c,c.got>0)));if(cash2)Mo.animate(cash2,dt,0,false,t+2);if(mudur)Mo.animate(mudur,dt,0,false,t+1);subG.forEach(g=>g.userData.n.forEach((m,i)=>Mo.animate(m,dt,0,i>0&&Math.sin(t*.4+i*2)>0,t+i)));gone.forEach(c=>pose(c,c.ok));if(petG)Mo.animatePet(petG,dt,petP.v,t);cash1.visible=!!cashierOn();Mo.animate(cash1,dt,0,false,t);gift.rotation.y=Math.sin(t*1.5)*.15;gift.position.y=.02+Math.abs(Math.sin(t*2.5))*.06*(s.pan/goal()>.7?1.6:.5)
   for(const o of s.own.donut?[0,1]:[0]){const cx=o?-11.1:0;const k=clamp((t-slide[o])/1,0,1),off=-5.6*(1-k)**3;for(let i=0;i<35;i++){if(tray[o][i]<-99)continue;const [x,z]=Mo.slotAt(i);if(z+off>-6.45)foods[s.bake[o]].put(cx+x,o0(s.bake[o])+.29,z+off,s.bake[o]===2?.3:i*1.7,1)}}
   stock.forEach((e,i)=>{if(e.at<=t&&i<240){const a=slotV(i);foods[e.k].put(a[0],a[1]+o0(e.k),a[2],e.k===2?.3:i*2.1,.84)}})
   for(const [a,l] of [[p,bag],...ws.map(w=>[w,w.bag])]){if(!l.length)continue;const sn=Math.sin(a.face),cs=Math.cos(a.face);trays.put(a.x+sn*.56,a.y+1.06,a.z+cs*.56,a.face);l.forEach((e,i)=>{if(e.at<=t&&i<70){const b=bagPos(a,i,l);foods[e.k].put(b[0],b[1],b[2],e.k===2?a.face:i*2.3,[.56,.8,.56])}})}
@@ -423,6 +425,6 @@ async function boot(){
   for(const a of pads)if(padOpen(a))padMesh(a);if(s.own.kasa)S.remove(tillD)
   size();theme(1);for(const Q of acik())for(let i=0;i<8;i++)guest(i,Q);update(.001);R.compile(S,cam);draw(0);ready=true;G.alimDinle(paketVer);acilis();if(!TEST)veriBaslat(VERI,()=>({ad:s.ad,bolum:s.level,para:Math.floor(s.cash),elmas:s.gem,tepsi:s.pans,musteri:s.served,sube:s.sube.length,calisan:s.hire.length,odul:s.rek.odul,zorunlu:s.rek.zorunlu,gun:s.rek.gun,gunReklam:s.rek.gunN,sonReklam:s.rek.son,tur:s.rek.tur,reklamsiz:s.noads,dil:dil(),yer:G.android?'android':'web'}),g=>{if(s.gr.includes(g.id))return true;if(paused)return false;s.gr=[...s.gr,g.id].slice(-30);s.cash=Math.max(0,s.cash+g.para);s.gem=Math.max(0,s.gem+g.elmas);say(L('hediyeGeldi'),3);fx(2);confetti(p.x,2,p.z,60);save();return true})
   $('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),600)
-  if(TEST)window.T={hirePanel,market,petPanel,teklifPanel,zorunlu,acilis,ups,teklif(i){of={o:TEKLIF[i],t:14}},reklamSay(){adC=4},baloncuk,s,p,bag,step(n,dt=1/60){for(let i=0;i<n;i++)if(!paused)update(dt)},draw,close,get keys(){return keys},shop,settings,size,info:R.info,target,q:()=>lanes[0].q,lanes,gorevPanel,pads,get stock(){return stock},ws,tray,snap(){look.x=p.x;for(let i=0;i<30;i++)theme(.5);draw(0)},get paused(){return paused}}
+  if(TEST)window.T={hirePanel,market,petPanel,teklifPanel,zorunlu,acilis,ups,teklif(i){of={o:TEKLIF[i],t:14}},reklamSay(){adC=4},baloncuk,s,p,bag,step(n,dt=1/60){for(let i=0;i<n;i++)if(!paused)update(dt)},draw,close,get keys(){return keys},shop,settings,size,info:R.info,target,q:()=>lanes[0].q,lanes,gorevPanel,pads,get stock(){return stock},ws,tray,petP,addPet,get petG(){return petG},snap(){look.x=p.x;for(let i=0;i<30;i++)theme(.5);draw(0)},get paused(){return paused}}
   else{last=performance.now();requestAnimationFrame(frame)}}
 boot()
