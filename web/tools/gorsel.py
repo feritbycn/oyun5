@@ -3,7 +3,7 @@ import sys,os,io,base64
 from PIL import Image
 from playwright.sync_api import sync_playwright
 bundle,out=sys.argv[1:3];thumb=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','thumbs');os.makedirs(thumb,exist_ok=True)
-FN=['kurabiye','donut','kruvasan','cupcake','makaron','pasta'];PN=['kedi','kopek','marti','kaplumbaga'];CN=['ece','mert','zeynep','can','nermin-kasiyer']
+FN=['kurabiye','donut','kruvasan','cupcake','makaron','pasta','altin'];PN=['kedi','kopek','marti','kaplumbaga'];CN=['ece','mert','zeynep','can','nermin-kasiyer']
 D={'char':'1-karakterler','outfit':'2-kiyafetler','hat':'3-sapkalar','shoe':'4-ayakkabilar','food':'5-urunler','pet':'6-hayvanlar','crew':'7-calisanlar'}
 with sync_playwright() as pw:
     b=pw.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=b.new_page();g.on('pageerror',lambda e:print('ERR',e));g.set_content('<body></body>');g.add_script_tag(path=bundle);g.wait_for_function('window.OK')
