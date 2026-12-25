@@ -1,0 +1,181 @@
+// Karakterler, yiyecekler, fırınlar ve iskele
+import {THREE,Kit,M,T,rnd,rr,decal,text,RoundedBoxGeometry} from './gfx.js'
+const PI=Math.PI
+const lathe=(pts,seg=22)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),seg)
+const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,5,12)
+const one=(kit,mat=M.skin)=>{const m=new THREE.Mesh(kit.geo(),mat);m.castShadow=m.receiveShadow=true;return m}
+
+// ---- İnsanlar: gerçekçi oranlı, eklemli figürler ----
+export function human(o){
+  const k=new Kit(),S='skin',torso=[[0,.8],[.2,.8],[.235,.9],[.215,1.03],[.25,1.2],[.235,1.32],[.15,1.4],[.085,1.43]]
+  k.add(S,lathe(torso),o.top,0,0,0,{s:[1,1,.74]})
+  k.cyl(S,o.bottom,.205,.215,.16,0,.83,0,{s:[1,1,.78]})
+  k.cyl(S,o.skin,.075,.085,.14,0,1.44,0)
+  const hy=1.68
+  k.ball(S,o.skin,.235,0,hy,0,{s:[.95,1.1,1],seg:26,seg2:20})
+  k.ball(S,o.skin,.13,0,hy-.13,.07,{s:[1.15,.8,1]})
+  for(const i of [-1,1]){
+    k.ball(S,o.skin,.05,i*.225,hy-.02,0,{s:[.5,1.1,.9],seg:10})
+    k.ball(S,'#ffffff',.044,i*.085,hy+.03,.198,{s:[1,1.2,.6],seg:12})
+    k.ball(S,'#2a1a12',.026,i*.083,hy+.028,.224,{s:[1,1.15,.5],seg:10})
+    k.ball(S,'#ffffff',.008,i*.083+.01,hy+.042,.238,{seg:6})
+    k.box(S,o.hair,.085,.02,.03,i*.085,hy+.105,.212,{r:.01,rz:-i*.12,seg:1})
+    k.ball(S,o.blush||'#e58a74',.035,i*.14,hy-.055,.172,{s:[1,.6,.4],seg:10})}
+  k.ball(S,o.skin,.034,0,hy-.03,.235,{s:[.9,1,1],seg:10})
+  k.tor(S,'#a33d35',.05,.011,0,hy-.085,.203,{arc:PI,rz:PI,seg:12,seg2:6,s:[1,.7,1]})
+  if(o.chef){
+    // Çift düğmeli şef ceketi, önlük, fular, şapka, bıyık
+    k.add(S,lathe([[.235,.62],[.262,.8],[.258,.92],[.232,1.04],[.25,1.13]],22),o.apron,0,0,.004,{s:[1,1,.78]})
+    k.box(S,o.apron,.27,.22,.03,0,1.2,.178,{r:.015,rx:-.05})
+    k.box(S,'#ffffff',.18,.1,.02,0,.98,.2,{r:.02})
+    for(const i of [-1,1])for(const y of [1.17,1.27])k.ball(S,'#c9973f',.015,i*.06,y,.205,{seg:8})
+    k.tor(S,o.scarf,.105,.034,0,1.425,0,{rx:PI/2,s:[1,1,.9]});k.box(S,o.scarf,.07,.1,.03,0,1.37,.14,{r:.015,rz:.3})
+    k.cyl(S,'#ffffff',.232,.225,.13,0,hy+.21,-.01)
+    k.cyl(S,'#dfe6ee',.236,.236,.025,0,hy+.155,-.01)
+    for(let i=0;i<7;i++){const a=i/7*6.283;k.ball(S,'#fbfcff',.125,Math.cos(a)*.15,hy+.37,Math.sin(a)*.15-.01,{seg:12})}
+    k.ball(S,'#ffffff',.17,0,hy+.42,-.01,{s:[1,.8,1]})
+    k.add(S,new THREE.SphereGeometry(.245,20,10,0,6.283,PI*.36,PI*.3),o.hair,0,hy,-.018,{rx:-.25})
+    if(o.stache)for(const i of [-1,1])k.ball(S,o.hair,.048,i*.045,hy-.062,.226,{s:[1.35,.55,.6],rz:-i*.25,seg:10})
+  }else{
+    k.add(S,new THREE.SphereGeometry(.255,24,14,0,6.283,0,PI*.52),o.hair,0,hy+.02,-.022,{rx:-.42,s:[1,1.08,1]})
+    if(o.style===1){k.ball(S,o.hair,.21,0,hy-.12,-.12,{s:[1.15,1.5,.7]});}
+    if(o.style===2)k.ball(S,o.hair,.12,0,hy+.27,-.12)
+    if(o.style===3){k.add(S,new THREE.SphereGeometry(.268,22,10,0,6.283,0,PI*.46),o.hat,0,hy+.045,0,{rx:-.1});k.cyl(S,o.hat,.19,.19,.02,0,hy+.075,.18,{rx:.15,s:[1,1,.9]})}
+    if(o.style===4){k.cyl(S,o.hat,.4,.42,.025,0,hy+.13,-.02,{seg:28});k.cyl(S,o.hat,.2,.25,.17,0,hy+.21,-.02);k.cyl(S,'#b8453e',.247,.253,.05,0,hy+.155,-.02)}
+    if(o.style===5)for(let i=0;i<14;i++){const a=i*2.4,y=1-i/14*1.1,r=Math.sqrt(Math.max(0,1-y*y));k.ball(S,o.hair,.105,Math.cos(a)*r*.2,hy+.05+y*.2,Math.sin(a)*r*.2-.05,{seg:9,seg2:7})}
+    k.box(S,o.trim,.02,.4,.02,0,1.12,.183,{r:.008,rx:-.03,seg:1})
+    k.tor(S,o.trim,.1,.02,0,1.41,.005,{rx:PI/2+.12,seg2:6,seg:18})
+  }
+  if(o.vip){k.cyl(S,'#ffc93c',.2,.17,.1,0,hy+.32,-.03);for(let i=0;i<6;i++){const a=i/6*6.283;k.cyl(S,'#ffc93c',0,.05,.13,Math.cos(a)*.17,hy+.42,Math.sin(a)*.17-.03,{seg:6});k.ball(S,'#ef4260',.026,Math.cos(a)*.17,hy+.5,Math.sin(a)*.17-.03,{seg:6})}}
+  const g=new THREE.Group(),body=new THREE.Group();g.add(body);body.add(one(k));const J={body}
+  for(const i of [-1,1]){
+    const n=i<0?'L':'R'
+    const a=new THREE.Group();a.position.set(i*.27,1.33,0);a.rotation.z=i*.12;body.add(a)
+    a.add(one(new Kit().add(S,cap(.068,.2),o.top,0,-.14,0).ball(S,o.top,.085,0,0,0)))
+    const e=new THREE.Group();e.position.y=-.28;a.add(e)
+    const fk=new Kit().add(S,cap(.056,.17),o.chef?o.top:o.skin,0,-.11,0);if(o.chef)fk.cyl(S,'#eef1f6',.066,.066,.04,0,-.19,0)
+    fk.ball(S,o.skin,.065,0,-.27,0,{s:[.8,1.1,1]});e.add(one(fk));J['arm'+n]=a;J['el'+n]=e
+    const l=new THREE.Group();l.position.set(i*.105,.8,0);g.add(l)
+    l.add(one(new Kit().add(S,cap(.095,.24),o.bottom,0,-.18,0)))
+    const q=new THREE.Group();q.position.y=-.37;l.add(q)
+    q.add(one(new Kit().add(S,cap(.078,.22),o.bottom,0,-.16,0).box(S,o.shoe,.15,.1,.27,0,-.37,.045,{r:.045}).box(S,'#f4f1ea',.155,.03,.275,0,-.413,.045,{r:.012,seg:1})));J['leg'+n]=l;J['kn'+n]=q}
+  g.userData={J,ph:rnd()*6,carry:0,mv:0};return g}
+export function bind(g){ // klonlanan figürün eklemlerini yeniden bağlar
+  const src=g.children,body=src[0],J={body},A=body.children;J.armL=A[1];J.armR=A[2];J.elL=A[1].children[1];J.elR=A[2].children[1];J.legL=src[1];J.legR=src[2];J.knL=src[1].children[1];J.knR=src[2].children[1]
+  g.userData={J,ph:rnd()*6,carry:0,mv:0};return g}
+export function animate(g,dt,speed,carry,time){
+  const u=g.userData,J=u.J;u.mv+=(Math.min(1,speed/2.5)-u.mv)*Math.min(1,dt*12);u.carry+=((carry?1:0)-u.carry)*Math.min(1,dt*10)
+  u.ph+=dt*(2+speed*2.05);const s=Math.sin(u.ph),c=Math.cos(u.ph),m=u.mv,k=u.carry
+  J.legL.rotation.x=-s*.72*m;J.legR.rotation.x=s*.72*m
+  J.knL.rotation.x=Math.max(0,c)*1.05*m;J.knR.rotation.x=Math.max(0,-c)*1.05*m
+  const w=s*.75*m*(1-k),id=Math.sin(time*2+u.ph*.01)*.03
+  J.armL.rotation.x=w-k*.62+id;J.armR.rotation.x=-w-k*.62-id
+  J.elL.rotation.x=J.elR.rotation.x=-(.18+.55*m)*(1-k)-1.0*k
+  J.body.position.y=Math.abs(c)*.05*m+Math.sin(time*2.2+u.ph*.02)*.006;J.body.rotation.x=.09*m-.05*k;J.body.rotation.y=s*.09*m*(1-k)}
+const skins=['#f2c4a0','#dfa57c','#b97a51','#8a5637','#f6d2b5'],hairs=['#2b1b14','#5b3420','#a8662e','#d9a857','#8d8a88','#1c1c22']
+const outfits=[['#3f7cac','#2f3e56'],['#d9594c','#3b3f4c'],['#4b9b7c','#6b5644'],['#e3a13c','#2f4858'],['#8c6bb1','#3d3a50'],['#f0ebe0','#4a6582'],['#2f8f9d','#c9b38c'],['#c65a83','#40434f'],['#6d8b3c','#4f4438'],['#e5784a','#33475b']]
+export const guests=outfits.map((c,i)=>human({skin:skins[i*3%5],hair:hairs[i*5%6],top:c[0],bottom:c[1],trim:'#ffffff',shoe:i%2?'#3a2c26':'#d8d2c6',style:[0,1,3,2,5,4,0,1,3,5][i],hat:['#c8463f','#2d4a6b','#e8cf9a'][i%3]}))
+export const vips=guests.slice(0,3).map((_,i)=>human({skin:skins[i],hair:hairs[i],top:['#4a2e83','#8d1f3f','#17324f'][i],bottom:'#22222c',trim:'#ffc93c',shoe:'#1a1a1f',style:i%2,vip:true}))
+export const chef=()=>human({chef:true,stache:true,skin:'#f0bd97',hair:'#4a2a1a',top:'#ffffff',bottom:'#3a4356',apron:'#c8402f',scarf:'#c8402f',shoe:'#2a2422'})
+export const helper=()=>human({chef:true,skin:'#c98d63',hair:'#1f1714',top:'#f7f9fc',bottom:'#39424f',apron:'#1f7f86',scarf:'#f2b134',shoe:'#2a2422'})
+export const cashier=()=>human({chef:true,skin:'#f3c9a8',hair:'#8d8a88',top:'#f7f0e4',bottom:'#4b3a3a',apron:'#6b4a8c',scarf:'#6b4a8c',shoe:'#2a2422'})
+
+// ---- Yiyecekler ----
+const recipes=[['#c67a2c','#8f4a15','#2a120a'],['#532813','#35180c','#f1dcb8'],['#dd7681','#b54a58','#fff3ea'],['#8fae55','#5f8034','#4a2414']]
+export function cookieGeo(r){
+  const [a,b,chip]=recipes[r],g=new THREE.SphereGeometry(.42,30,12),p=g.attributes.position,c=new Float32Array(p.count*3),A=new THREE.Color(a),B=new THREE.Color(b),q=new THREE.Color()
+  for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i),an=Math.atan2(z,x),rad=Math.hypot(x,z)/.42,e=1+.02*Math.sin(an*5+1)+.016*Math.sin(an*9+2)
+    let h=y>0?Math.pow(Math.max(0,1-rad*rad),.42)*.1+.018*Math.sin(x*21+1)*Math.cos(z*19)*(1-rad):-.045*(rad<.94?1:.4)
+    p.setXYZ(i,x*e,h,z*e);q.copy(A).lerp(B,Math.min(1,Math.pow(rad,3.2)+(y<0?.6:0)));q.offsetHSL(0,0,(Math.sin(x*33)*Math.cos(z*29))*.022);c.set([q.r,q.g,q.b],i*3)}
+  g.computeVertexNormals()
+  const k=new Kit().add('food',g,'#fff');k.b.food[0].setAttribute('color',new THREE.BufferAttribute((()=>{const ix=g.index.array,o=new Float32Array(ix.length*3);for(let i=0;i<ix.length;i++)o.set(c.subarray(ix[i]*3,ix[i]*3+3),i*3);return o})(),3))
+  for(const [x,z,s] of [[0,.02,1],[.2,.1,.9],[-.19,.13,1],[.08,-.22,.95],[-.16,-.16,.85],[.27,-.12,.7],[-.3,-.02,.7],[.04,.28,.8]])k.ball('food',chip,.056*s,x,.088-.1*(x*x+z*z)*2.6,z,{s:[1,.62,1],seg:8,seg2:5,ry:x*9})
+  return k.geo()}
+export function donutGeo(){
+  const k=new Kit(),t=(r,c,y,s)=>k.tor('icing',c,.25,r,0,y,0,{rx:PI/2,seg:26,seg2:12,s})
+  t(.15,'#d28d45',.03,[1,1,.72]);const g=new THREE.TorusGeometry(.25,.158,12,30),p=g.attributes.position
+  for(let i=0;i<p.count;i++){const z=p.getZ(i),a=Math.atan2(p.getY(i),p.getX(i));if(z<.0+.03*Math.sin(a*7))p.setZ(i,.0+.03*Math.sin(a*7))}
+  g.computeVertexNormals();k.add('icing',g,'#f07aa0',0,.034,0,{rx:-PI/2,s:[1,1,.76]})
+  const cs=['#fff6d8','#59c9d8','#ffd24a','#8b63d6','#ffffff'];for(let i=0;i<22;i++){const a=i*2.399,r=.25+Math.sin(i*5.1)*.075,h=Math.sqrt(Math.max(0,.158**2-(r-.25)**2))*.76+.034;k.box('icing',cs[i%5],.055,.016,.016,Math.cos(a)*r,h+.004,Math.sin(a)*r,{ry:i*1.7,r:.006,seg:1})}
+  return k.geo()}
+
+// ---- Fırın + tepsi ----
+export function oven(cx,name,enamel){
+  const k=new Kit(),br='#c9a25a'
+  k.box('gloss',enamel,8.4,3.3,2.9,cx,1.65,-8.1,{r:.22,seg:5})
+  k.box('metal','#d8dce2',8.55,.22,3.05,cx,3.34,-8.1,{r:.08}).box('metal','#3b3f46',8.5,.25,3,cx,.12,-8.1,{r:.06})
+  k.box('gloss','#f3ead9',8.1,.72,.16,cx,2.75,-6.62,{r:.08})
+  for(const i of [-3.4,-2.7,-2,2,2.7]){k.cyl('metal','#e7e9ec',.2,.23,.16,cx+i,2.75,-6.48,{rx:PI/2});k.box('metal','#c0392b',.045,.17,.04,cx+i,2.81,-6.39,{r:.01,rz:i,seg:1})}
+  k.box('gloss','#15181d',2.5,.5,.06,cx,2.75,-6.53,{r:.05})
+  // ağız
+  k.box('metal',br,7.7,1.85,.12,cx,1.32,-6.62,{r:.12}).box('matte','#1b0f0a',7.3,1.5,.1,cx,1.3,-6.57,{r:.08})
+  for(let i=0;i<9;i++){k.cyl('fire',i%2?'#ff7a1f':'#ffb03a',.045,.045,.55,cx-3.2+i*.8,1.72,-6.5,{rz:PI/2,seg:8})}
+  k.cyl('metal',br,.055,.055,7.4,cx,2.3,-6.35,{rz:PI/2});for(const i of [-3.5,3.5])k.box('metal',br,.1,.12,.3,cx+i,2.3,-6.47,{r:.03})
+  // tuğla baca
+  k.box('brick','#ffffff',1.7,2.2,1.5,cx-2.7,4.4,-8.5,{r:.04}).box('matte','#d9cbb8',2,.22,1.8,cx-2.7,5.55,-8.5,{r:.06}).cyl('metal','#8f5b3c',.32,.32,.7,cx-2.7,5.9,-8.5)
+  // tepsi
+  k.box('pan','#4a4f58',7.5,.16,5.7,cx,.12,-3.55,{r:.075}).box('pan','#5a606b',7.05,.05,5.25,cx,.2,-3.55,{r:.02})
+  for(const [w,d,x,z] of [[7.6,.16,0,-.72],[.16,5.8,-3.75,-3.6],[.16,5.8,3.75,-3.6]])k.box('pan','#6a707b',w,.26,d,cx+x,.2,z,{r:.075})
+  for(let i=0;i<35;i++){const [x,z]=slotAt(i);k.cyl('pan','#33373e',.45,.45,.02,cx+x,.225,z,{seg:26})}
+  const g=k.build()
+  const sign=decal(4.6,1.05,(c,w,h)=>{c.fillStyle='#5b3017';c.beginPath();c.roundRect(0,0,w,h,.16);c.fill();c.fillStyle='#fff3dc';c.beginPath();c.roundRect(.08,.08,w-.16,h-.16,.11);c.fill();text(c,name,w/2,h/2+.04,.5,'#7a2f1b')},{px:220})
+  sign.rotation.x=-.75;sign.position.set(cx+.6,3.95,-7.2);sign.material.depthWrite=true;g.add(sign)
+  const sk=new Kit().box('wood','#8a5a36',4.75,1.2,.1,0,0,0,{r:.05}).build();sk.rotation.x=-.75;sk.position.set(cx+.6,3.9,-7.255);g.add(sk)
+  return g}
+export const slotAt=i=>[-3+(i%7),-5.45+Math.floor(i/7)*.98]
+
+// ---- Mekân ----
+const ao=(g,x,z,w,d,a=.55)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w*1.65,d*1.65),new THREE.MeshBasicMaterial({map:T.ao,transparent:true,opacity:a,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));m.rotation.x=-PI/2;m.position.set(x,.012,z);g.add(m)}
+export function deck(k,x0,x1,z0,z1){
+  const w=x1-x0,d=z1-z0,x=(x0+x1)/2,z=(z0+z1)/2
+  k.box('tile','#ffffff',w,.3,d,x,-.15,z,{r:.05}).box('wood','#b98a5e',w+.36,.5,d+.36,x,-.42,z,{r:.1})
+  for(let a=x0+.6;a<x1;a+=2.6)for(const b of [z0+.1,z1-.1])k.cyl('wood','#7d5637',.2,.23,2.2,a,-1.3,b,{seg:12})}
+function lamp(k,x,z){k.cyl('metal','#23333a',.16,.2,.2,x,.1,z,{seg:14}).cyl('metal','#2b3f47',.05,.07,3,x,1.6,z,{seg:12}).cyl('metal','#23333a',.02,.26,.2,x,3.5,z,{seg:14});k.add('lamp',new THREE.SphereGeometry(.17,16,12),'#fff',x,3.26,z)}
+function plant(k,x,z,s=1,pot='#c56a43'){
+  k.cyl('matte',pot,.32*s,.23*s,.52*s,x,.26*s,z).tor('matte',pot,.32*s,.045*s,x,.52*s,z,{rx:PI/2}).cyl('matte','#4a2f1e',.29*s,.29*s,.03,x,.51*s,z)
+  for(let i=0;i<16;i++){const a=i*2.4,t=.35+(i%5)*.17,l=.55*s;k.add('matte',new THREE.SphereGeometry(.5,8,6),['#3f8f4f','#5bab58','#2f7547'][i%3],x+Math.cos(a)*t*.5*s,(.72+.3*Math.cos(t))*s,z+Math.sin(a)*t*.5*s,{s:[.13*s,l*1.25,.05*s],ry:-a+PI/2,rx:t*1.0})}}
+function bollard(k,x,z){k.cyl('metal','#3d4850',.16,.2,.5,x,.25,z,{seg:16}).cyl('metal','#4d5a63',.25,.25,.1,x,.52,z,{seg:18}).tor('matte','#d8c39a',.21,.045,x,.2,z,{rx:PI/2,seg:16})}
+export function boat(c1,c2,sail){
+  const k=new Kit(),sh=new THREE.SphereGeometry(1,24,14,0,6.283,PI/2,PI/2);k.add('gloss',sh,c1,0,.35,0,{s:[.85,.8,2.1]});k.tor('gloss',c2,1,.05,0,.36,0,{rx:PI/2,s:[.85,2.1,1],seg:40})
+  k.add('wood',new THREE.CircleGeometry(.97,28),'#d9a66c',0,.3,0,{rx:-PI/2,s:[.85,2.1,1]});for(const z of [-.7,.5])k.box('wood','#a26b3f',1.4,.08,.35,0,.42,z,{r:.03})
+  if(sail){k.cyl('wood','#8a5a36',.05,.06,3.6,0,2.1,-.2,{seg:10});const s=new THREE.Shape();s.moveTo(0,0);s.quadraticCurveTo(1.25,.7,1.7,.1);s.quadraticCurveTo(.8,1.8,0,3);const gg=new THREE.ExtrudeGeometry(s,{depth:.02,bevelEnabled:false});k.add('matte','#fff'&&gg,sail,.02,.75,-.2,{ry:-PI/2*.9})}
+  return k.build()}
+export function mainDock(){
+  const k=new Kit(),g=new THREE.Group()
+  deck(k,-6.4,6.4,-9.9,6.6)
+  // müşteri iskelesi
+  k.box('wood','#e2b888',3.9,.26,24,1.65,-.16,18.5,{r:.05});for(let z=8;z<31;z+=3.2)for(const x of [-.35,3.65]){k.cyl('wood','#8b6040',.17,.19,3,x,-.4,z,{seg:12}).cyl('metal',"#c9a25a",.2,.2,.07,x,1.12,z,{seg:14})}
+  for(let z=8;z<27.5;z+=3.2)for(const x of [-.35,3.65])for(let i=0;i<6;i++){const a=i/5.001,b=(i+1)/5.001,f=q=>.95-.34*Math.sin(q*PI)*1;if(i>4)break;const dy=f(b)-f(a),dz=.64;k.cyl('matte','#d9b98a',.035,.035,Math.hypot(dy,dz)+.02,x,(f(a)+f(b))/2,z+(i+.5)*dz,{rx:PI/2-Math.atan2(dy,dz),seg:8})}
+  // vitrin
+  k.box('wood','#a9693f',5.7,.95,2.35,-3.2,.475,5.35,{r:.08}).box('gloss','#fbf6ec',5.9,.14,2.55,-3.2,1.0,5.35,{r:.06})
+  for(let i=0;i<8;i++)k.box('gloss',i%2?'#fff7ea':'#c8402f',.7,.5,.06,-5.65+i*.7,.62,6.55,{r:.03})
+  for(let j=0;j<4;j++)for(let i=0;i<6;i++)k.cyl('matte','#dcc9a8',.39,.39,.015,-5.45+i*.9,1.075,4.6+j*.5,{seg:22,s:[1,1,.62]})
+  // kasa tezgâhı
+  k.box('wood','#a9693f',2.1,.95,2.1,.9,.475,5.35,{r:.08}).box('gloss','#fbf6ec',2.25,.14,2.3,.9,1.0,5.35,{r:.06})
+  k.box('gloss','#2c3440',.95,.2,.8,.75,1.17,5.2,{r:.06}).box('gloss','#1c222b',.75,.5,.07,.75,1.55,5.05,{r:.05,rx:-.35}).box('fire','#8fe3d0',.63,.38,.02,.75,1.56,5.012,{r:.02,rx:-.35}).box('metal','#cfd4da',.35,.05,.25,1.45,1.1,5.5,{r:.02})
+  // kahve köşesi
+  k.box('wood','#a9693f',3,.95,1.5,4.45,.475,5.75,{r:.08}).box('gloss','#fbf6ec',3.15,.14,1.7,4.45,1.0,5.75,{r:.06})
+  k.box('metal','#c94f3d',1.05,.75,.7,4,1.45,5.8,{r:.1}).box('metal','#e4e7eb',1.1,.1,.75,4,1.86,5.8,{r:.04}).box('metal','#30343b',.8,.06,.4,4,1.1,5.35,{r:.02});for(const i of [-.25,.25])k.cyl('metal','#d8dce2',.07,.05,.18,4+i,1.45,5.4,{seg:12})
+  for(let i=0;i<3;i++)k.cyl('gloss',['#ffffff','#f2b134','#1f7f86'][i],.11,.085,.2,5.0+i*.3,1.17,5.55,{seg:16})
+  for(let i=0;i<3;i++){k.cyl('glass','#fff',.15,.15,.4,5+i*.34,1.28,6.1,{seg:18}).cyl('matte',['#c98a4a','#6b3a22','#e8c9a0'][i],.125,.125,.24,5+i*.34,1.2,6.1,{seg:16}).cyl('wood','#8a5a36',.155,.155,.07,5+i*.34,1.51,6.1,{seg:16})}
+  // un çuvalları ve kasalar
+  for(const [x,z,s] of [[-5.5,-7.2,1],[-5.4,-8.1,1.1],[-5.6,-7.6,.95]]){k.ball('matte','#e9dcc3',.42*s,x,(x===-5.6?.95:.4)*s,z,{s:[1,1.05,.85]});k.cyl('matte','#e9dcc3',.16*s,.09*s,.16*s,x,(x===-5.6?1.42:.86)*s,z,{seg:12})}
+  k.box('wood','#c08a58',.95,.7,.95,5.55,.36,-8.6,{r:.04}).box('wood','#b27d4d',.85,.6,.85,5.5,1.0,-8.65,{r:.04,ry:.3}).box('wood','#c99562',.8,.6,.8,5.6,.31,-7.55,{r:.04,ry:-.2})
+  lamp(k,-6,6.1);lamp(k,6,6.1);lamp(k,5.95,-6.4)
+  plant(k,5.7,4.4,1.05);plant(k,-5.9,.4,.95,'#2f7d86');plant(k,5.8,.0,1.15);plant(k,-5.9,-6.2,1.1)
+  bollard(k,-5.95,3.2);bollard(k,5.9,-4.7)
+  // can simidi
+  k.tor('gloss','#f6f2ea',.36,.11,3.65,.72,8,{seg2:12});for(let i=0;i<4;i++)k.tor('gloss','#d8412f',.36,.115,3.65,.72,8,{arc:.55,rz:i*PI/2+.5,seg:8,seg2:12})
+  k.box('glass','#fff',5.6,.6,.05,-3.2,1.36,6.5,{r:.02})
+  ao(g,0,-8.1,8.4,3);ao(g,0,-3.55,7.5,5.7,.45);ao(g,-3.2,5.35,5.8,2.4);ao(g,.9,5.35,2.1,2.1);ao(g,4.45,5.75,3,1.5)
+  g.add(k.build());return g}
+export function leftWing(){const k=new Kit(),g=new THREE.Group();deck(k,-15.9,-6.4,-9.9,4.6);lamp(k,-15.4,4);lamp(k,-15.4,-6.4);plant(k,-15.3,1.6,1.2,'#2f7d86');plant(k,-7,3.9,1);plant(k,-9,4,1);bollard(k,-13,4.1);ao(g,-11.1,-8.1,8.4,3);ao(g,-11.1,-3.55,7.5,5.7,.45);g.add(k.build());return g}
+export function rightWing(){
+  const k=new Kit(),g=new THREE.Group();deck(k,6.4,14.2,-6,6.6)
+  for(const [x,z,c] of [[8.6,-3.6,'#d8553f'],[12,-3.2,'#e9a83a'],[8.8,4.6,'#2f8f9d'],[12.2,3.8,'#d8553f']]){
+    k.cyl('metal','#2b3f47',.38,.42,.07,x,.04,z).cyl('metal','#2b3f47',.05,.05,2.9,x,1.45,z,{seg:12}).cyl('wood','#d9a66c',.75,.75,.07,x,.85,z,{seg:30})
+    for(let i=0;i<8;i++)k.add('matte',new THREE.ConeGeometry(1.55,.62,4,1,true,i*PI/4,PI/4),i%2?'#fff6e6':c,x,2.95,z)
+    k.ball('metal','#c9a25a',.07,x,3.3,z)
+    for(const i of [-1,1]){k.cyl('gloss','#f6efe2',.3,.27,.09,x+i*1.05,.5,z,{seg:20}).cyl('metal','#2b3f47',.045,.045,.5,x+i*1.05,.25,z,{seg:10}).cyl('metal','#2b3f47',.2,.22,.04,x+i*1.05,.02,z,{seg:14})}
+    k.cyl('gloss','#ffffff',.08,.06,.13,x+.3,.95,z+.2,{seg:14}).cyl('gloss','#ffffff',.17,.13,.03,x-.25,.9,z+.2,{seg:18});ao(g,x,z,1.6,1.6,.4)}
+  lamp(k,13.8,-5.6);lamp(k,13.8,6.1);plant(k,13.6,.4,1.2,'#2f7d86');plant(k,7,-5.4,1);g.add(k.build());return g}
