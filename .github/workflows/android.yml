@@ -14,6 +14,8 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - run: gradle :app:assembleDebug
+      - name: APK imzasi
+        run: $(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Kurabiye-Iskelesi

@@ -21,12 +21,15 @@ android {
         applicationId 'com.iskele.firin'
         minSdk 24
         targetSdk 36
-        versionCode 9
-        versionName "4.0"
+        versionCode 10
+        versionName "4.0.1"
         buildConfigField 'String', 'SUNUCU', "\"$OYUN_SUNUCUSU\""
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // Deneme APK'ları hep aynı anahtarla imzalanır; yoksa Android yeni sürümü eskisinin üstüne kurmaz.
+    // Yalnızca debug içindir. Play'e yüklenecek sürümün anahtarı ayrıdır ve GitHub'a konmaz.
+    signingConfigs { debug { storeFile file('deneme.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
     buildTypes {
         debug {
             manifestPlaceholders = [admobUygulama: TEST_UYGULAMA]
