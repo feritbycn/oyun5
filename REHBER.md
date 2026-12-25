@@ -127,7 +127,7 @@ Oyuncular, yapay zekâ rakipleri, maçlar, raporlar, arkadaşlıklar, şüpheli 
 | `server/` | Sunucu, yönetim paneli, 15 otomatik test (`npm test`) |
 
 ### Beğenmezsen eskiye dönmek
-Bana **"BEĞENMEDİM, ESKİYE GERİ AL"** yazman yeterli. Güncellemeden önceki oyun GitHub'da `yedek/kurabiye-3.4` dalında duruyor. Denendi: 3.4 aynı para, bölüm, çalışan ve reklamsız hakkıyla açılıyor. 4.0'da aldığın ev, araba ve kozmetikler ayrı kayıtta saklanır, yeniden 4.0'a geçersen geri gelir. Dönüş sürümünün `versionCode` değeri 18'den büyük olmalı.
+Bana **"BEĞENMEDİM, ESKİYE GERİ AL"** yazman yeterli. Güncellemeden önceki oyun GitHub'da `yedek/kurabiye-3.4` dalında duruyor. Denendi: 3.4 aynı para, bölüm, çalışan ve reklamsız hakkıyla açılıyor. 4.0'da aldığın ev, araba ve kozmetikler ayrı kayıtta saklanır, yeniden 4.0'a geçersen geri gelir. Dönüş sürümünün `versionCode` değeri 19'dan büyük olmalı.
 
 ### Google Play veri formu
 Oyun artık sunucuda takma ad, isteğe bağlı ülke, ilerleme yedeği ve maç geçmişi tutuyor. Play Console'daki Veri güvenliği formunda bunları belirt ve hesabını silmek isteyenler için bir iletişim adresi göster.

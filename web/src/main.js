@@ -439,8 +439,8 @@ let src=null,dok=null,ucan=0,azT=0
 const cz={cash:{e:'cash',i:'coin',v:s.cash,g:s.cash,b:0},gem:{e:'gem',i:'gem',v:s.gem,g:s.gem,b:0}},az=matchMedia('(prefers-reduced-motion:reduce)')
 addEventListener('pointerdown',e=>{dok=[e.clientX,e.clientY]},true)
 const ekran=q=>{v.set(...q).project(cam);return[clamp((v.x*.5+.5)*VW,20,VW-20),clamp((-v.y*.5+.5)*VH,70,VH-20)]}
-// Aynı anda tek zıplama: üst üste binen parlaklık efekti bazı telefonlarda kutuyu bir an ekrandan siliyordu
-const zipla=(q,n)=>{const e=E[q.e],z=performance.now();if(!e.animate||z<(q.zz||0))return;const d=n>3?240:170;q.zz=z+d+20;e.animate([{transform:'scale(1)'},{transform:`scale(${n>3?1.16:1.08})`},{transform:'scale(1)'}],{duration:d,easing:'ease-out'})}
+// Para ve elmas kutusu hareket etmez: zıplama efekti bazı telefonlarda kutuyu bir an ekrandan siliyordu
+const zipla=()=>{}
 function ucur(q,n,[x,y],hiz=1){
   if(az.matches||!E[q.e].animate){zipla(q,n);return 0}
   const r=E[q.e].firstElementChild.getBoundingClientRect(),X=r.left+r.width/2,Y=r.top+r.height/2,buyuk=n>3
