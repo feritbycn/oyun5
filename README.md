@@ -22,6 +22,6 @@ Ayarlardan seçilir. Otomatik (telefona göre uyum), Yüksek (ekranın kendi ç�
 
 ## Geliştirme
 Kaynak kod `web/src` içinde. Değişiklikten sonra: `cd web && npm install && npm run build`
-Android: JDK 17, SDK 35, Gradle 8.9 ile `gradle :app:assembleDebug`
+Android: JDK 17, SDK 36, Gradle 8.11.1 ile `gradle :app:assembleDebug`
 
 Three.js (MIT) ve Baloo 2 yazı tipi (OFL) kullanır.

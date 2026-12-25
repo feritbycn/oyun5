@@ -9,6 +9,7 @@ import android.view.View;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private Gelir gelir;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
@@ -25,6 +26,8 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        gelir = new Gelir(this, web);
+        web.addJavascriptInterface(gelir, "AndroidGelir"); // yalnızca uygulamanın içindeki sayfa yüklenir
         web.loadUrl("file:///android_asset/index.html");
     }
     @Override public void onWindowFocusChanged(boolean focus) {
@@ -37,6 +40,6 @@ public class MainActivity extends Activity {
         web.onPause();
         super.onPause();
     }
-    @Override protected void onResume() {super.onResume(); web.onResume();}
-    @Override protected void onDestroy(){ web.destroy(); super.onDestroy(); }
+    @Override protected void onResume() {super.onResume(); web.onResume(); gelir.yenile();}
+    @Override protected void onDestroy(){ gelir.kapat(); web.destroy(); super.onDestroy(); }
 }

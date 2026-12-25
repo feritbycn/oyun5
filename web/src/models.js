@@ -118,7 +118,7 @@ export function oven(cx,name,enamel){
   for(const [w,d,x,z] of [[7.6,.16,0,-.72],[.16,5.8,-3.75,-3.6],[.16,5.8,3.75,-3.6]])k.box('pan','#6a707b',w,.26,d,cx+x,.2,z,{r:.075})
   for(let i=0;i<35;i++){const [x,z]=slotAt(i);k.cyl('pan','#33373e',.45,.45,.02,cx+x,.225,z,{seg:26})}
   const g=k.build()
-  const sign=decal(4.6,1.05,(c,w,h)=>{c.fillStyle='#5b3017';c.beginPath();c.roundRect(0,0,w,h,.16);c.fill();c.fillStyle='#fff3dc';c.beginPath();c.roundRect(.08,.08,w-.16,h-.16,.11);c.fill();text(c,name,w/2,h/2+.04,.5,'#7a2f1b')},{px:220})
+  const sign=decal(4.6,1.05,(c,w,h,a)=>{c.fillStyle='#5b3017';c.beginPath();c.roundRect(0,0,w,h,.16);c.fill();c.fillStyle='#fff3dc';c.beginPath();c.roundRect(.08,.08,w-.16,h-.16,.11);c.fill();const n=a||name;if(n)text(c,n,w/2,h/2+.04,n.length>9?.42:.5,'#7a2f1b')},{px:220});g.userData.sign=sign
   sign.rotation.x=-.75;sign.position.set(cx+.6,3.95,-7.2);sign.material.depthWrite=true;g.add(sign)
   const sk=new Kit().box('wood','#8a5a36',4.75,1.2,.1,0,0,0,{r:.05}).build();sk.rotation.x=-.75;sk.position.set(cx+.6,3.9,-7.255);g.add(sk)
   return g}

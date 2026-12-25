@@ -1,12 +1,42 @@
 plugins { id 'com.android.application' }
+
+// ====== REKLAM KİMLİKLERİ ======
+// Şu an Google'ın herkese açık TEST kimlikleri yazılı. Yayından önce kendi AdMob kimliklerinle değiştir.
+// Debug sürüm her zaman test reklamı gösterir; aşağıdaki değerler yalnızca release sürümde kullanılır.
+def TEST_UYGULAMA = 'ca-app-pub-3940256099942544~3347511713'
+def TEST_GECIS    = 'ca-app-pub-3940256099942544/1033173712'
+def TEST_ODULLU   = 'ca-app-pub-3940256099942544/5224354917'
+def ADMOB_UYGULAMA = TEST_UYGULAMA   // ca-app-pub-XXXX~YYYY
+def ADMOB_GECIS    = TEST_GECIS      // ca-app-pub-XXXX/YYYY  (geçiş reklamı)
+def ADMOB_ODULLU   = TEST_ODULLU     // ca-app-pub-XXXX/YYYY  (ödüllü reklam)
+
 android {
     namespace 'com.iskele.firin'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'com.iskele.firin'
         minSdk 24
-        targetSdk 35
-        versionCode 3
-        versionName "2.1"
+        targetSdk 36
+        versionCode 4
+        versionName "3.0"
     }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildTypes {
+        debug {
+            manifestPlaceholders = [admobUygulama: TEST_UYGULAMA]
+            buildConfigField 'String', 'GECIS', "\"$TEST_GECIS\""
+            buildConfigField 'String', 'ODULLU', "\"$TEST_ODULLU\""
+        }
+        release {
+            manifestPlaceholders = [admobUygulama: ADMOB_UYGULAMA]
+            buildConfigField 'String', 'GECIS', "\"$ADMOB_GECIS\""
+            buildConfigField 'String', 'ODULLU', "\"$ADMOB_ODULLU\""
+        }
+    }
+}
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:24.9.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
+    implementation 'com.android.billingclient:billing:8.3.0'
 }
