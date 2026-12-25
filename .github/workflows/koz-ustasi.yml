@@ -1,0 +1,26 @@
+name: Koz Ustasi Debug APK
+on:
+  push:
+    branches: [main]
+    paths: ['koz-ustasi/**', '.github/workflows/koz-ustasi.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle :app:assembleDebug --no-daemon
+        working-directory: koz-ustasi/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Koz-Ustasi
+          path: koz-ustasi/android/app/build/outputs/apk/debug/*.apk

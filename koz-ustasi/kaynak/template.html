@@ -1,0 +1,46 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#17130f">
+<title>Köz Ustası 3D</title>
+<style>
+:root{--ink:#17130f;--glass:#1c1713d9;--line:#ffffff1f;--ember:#ff7a2e;--gold:#ffc65a;--mint:#7fe3a1;--cream:#fff6e8;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--cream);font:600 15px/1.35 system-ui,Roboto,sans-serif;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:14px;will-change:transform}
+.order{display:flex;align-items:center;gap:5px;background:var(--cream);color:var(--ink);border-radius:14px;padding:4px 10px 4px 6px;box-shadow:0 3px 12px #0006;font-size:17px;overflow:hidden}
+.order:not(.first){opacity:.72;font-size:14px}.order.vip{background:linear-gradient(#ffe39a,#ffbf45)}.order svg{width:1.45em;height:1.35em}
+.order i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#2fa35c;transform-origin:left}.order i.low{background:#e23f2e}
+.chip{background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:3px 9px;font-size:13px}.chip b{color:var(--gold)}
+.pop{font-size:21px;font-weight:900;color:var(--gold);text-shadow:0 2px 5px #000b,0 0 2px #000}
+header{position:fixed;top:calc(var(--t) + 10px);left:calc(var(--l) + 12px);right:calc(var(--r) + 12px);display:flex;align-items:flex-start;gap:8px;pointer-events:none}
+.pill{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:8px 13px;box-shadow:0 4px 16px #0004}
+#goal{min-width:138px}#goal div{display:flex;justify-content:space-between;gap:12px;font-size:13px}#goal span{color:#ffffffb8}
+#goal u{display:block;height:6px;margin-top:6px;background:#ffffff24;border-radius:3px;overflow:hidden}#goal u i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--ember),var(--gold));transform-origin:left;transition:transform .35s}
+#cash{font-size:20px;font-weight:900;color:var(--mint);font-variant-numeric:tabular-nums;margin-left:auto;padding:9px 14px}
+button{font:inherit;color:inherit;cursor:pointer;pointer-events:auto;border:1px solid var(--line)}button:focus-visible{outline:3px solid var(--gold)}
+.ic{width:46px;height:46px;border-radius:16px;background:var(--glass);padding:12px;display:grid}.ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#tip{position:fixed;left:50%;bottom:calc(var(--b) + 18px);transform:translateX(-50%);pointer-events:none;text-align:center;width:max-content;max-width:calc(100% - 32px);font-size:15px}
+#combo{position:fixed;left:50%;top:calc(var(--t) + 80px);transform:translateX(-50%);font-weight:900;font-size:17px;color:var(--gold);background:var(--glass);border-radius:12px;padding:4px 14px;pointer-events:none}
+#stick{position:fixed;left:0;top:0;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #ffffff66;background:#0003;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffc}
+#banner{position:fixed;left:50%;top:27%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;background:linear-gradient(90deg,#0000,#17130fe6 18%,#17130fe6 82%,#0000);padding:16px 70px;white-space:nowrap}
+#banner b{display:block;font-size:34px;line-height:1.1;font-weight:900;color:var(--gold)}#banner.on{animation:in .5s cubic-bezier(.2,1.5,.4,1)}@keyframes in{from{transform:translate(-50%,-50%) scaleX(.3);opacity:0}}
+#overlay{position:fixed;inset:0;background:#0f0b08a8;display:grid;place-items:center;padding:16px;overflow:auto}
+[hidden]{display:none!important}
+#overlay section{width:min(420px,100%);background:#211a15;border:1px solid var(--line);border-radius:22px;padding:20px 22px;max-height:100%;overflow:auto;touch-action:pan-y}
+h1{margin:0 0 8px;font-size:25px;color:var(--gold)}p{margin:0 0 14px;color:#fff6e8cf;font-weight:500}h2{font-size:13px;margin:0 0 7px;color:#fff6e8b0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}.seg button{background:#30271f;border-radius:12px;padding:11px 4px}.seg button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:8px}.row button{border-radius:14px;padding:13px;background:#30271f}.row .main{background:var(--ember);color:#241005;font-weight:900;border:0}
+#load{position:fixed;inset:0;background:var(--ink);display:grid;place-items:center;font-size:26px;font-weight:900;color:var(--gold);transition:opacity .5s}
+@media(max-width:380px){#goal{min-width:112px;padding:8px 10px}#cash{font-size:17px;padding:10px}.ic{width:42px;height:42px;padding:11px}}
+@media(max-height:430px){#combo{top:calc(var(--t) + 62px)}#tip{bottom:calc(var(--b) + 8px);font-size:13px}#overlay p{margin-bottom:9px;font-size:13px}.seg{margin-bottom:10px}}
+@media(orientation:landscape){#tip{bottom:auto;top:calc(var(--t) + 14px)}#combo{top:calc(var(--t) + 66px)}}
+@media(prefers-reduced-motion:reduce){#banner.on{animation:none}}
+</style>
+<canvas id="c" aria-label="Köz Ustası oyun alanı"></canvas><div id="labels"></div>
+<header><div class="pill" id="goal"><div><b id="lv"></b><span id="gc"></span></div><u><i id="gb"></i></u></div><div class="pill" id="cash"></div>
+<button class="ic" id="sound" aria-label="Ses"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="won" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/><path id="woff" d="M17 9.5l5 5m0-5l-5 5"/></svg></button>
+<button class="ic" id="pause" aria-label="Duraklat ve ayarlar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></header>
+<div id="combo" hidden></div><div id="banner" hidden></div><div id="tip" class="pill"></div><div id="stick" hidden><i></i></div>
+<div id="overlay" hidden><section><h1 id="title"></h1><p id="info"></p><div id="gfx"><h2>Grafik kalitesi</h2><div class="seg" id="q"><button data-q="fast">Akıcı</button><button data-q="auto">Otomatik</button><button data-q="4k">4K</button></div></div><div class="row"><button class="main" id="resume"></button><button id="restart"></button></div></section></div>
+<div id="load">Köz yakılıyor…</div>
+<!--SCRIPT--></html>
