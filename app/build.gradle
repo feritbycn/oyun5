@@ -10,6 +10,10 @@ def ADMOB_UYGULAMA = TEST_UYGULAMA   // ca-app-pub-XXXX~YYYY
 def ADMOB_GECIS    = TEST_GECIS      // ca-app-pub-XXXX/YYYY  (geçiş reklamı)
 def ADMOB_ODULLU   = TEST_ODULLU     // ca-app-pub-XXXX/YYYY  (ödüllü reklam)
 
+// ====== OYUN SUNUCUSU ======
+// Arena, arkadaşlar, sıralama ve bulut yedek için. Kurulum bitince verilen https adresini buraya yaz. Boşsa oyun çevrimdışı çalışır.
+def OYUN_SUNUCUSU = ''
+
 android {
     namespace 'com.iskele.firin'
     compileSdk 36
@@ -17,8 +21,9 @@ android {
         applicationId 'com.iskele.firin'
         minSdk 24
         targetSdk 36
-        versionCode 8
-        versionName "3.4"
+        versionCode 9
+        versionName "4.0"
+        buildConfigField 'String', 'SUNUCU', "\"$OYUN_SUNUCUSU\""
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

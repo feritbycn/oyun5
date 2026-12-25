@@ -16,7 +16,7 @@ import org.json.JSONObject;
 /** Oyunun (JavaScript) reklam ve satın alma isteklerini AdMob ile Google Play'e bağlar. */
 public class Gelir implements PurchasesUpdatedListener {
     /** Play Console'da AYNI kimliklerle "Tek seferlik ürün" olarak açılmalı. */
-    private static final List<String> URUNLER = Arrays.asList("reklamsiz",
+    private static final List<String> URUNLER = Arrays.asList("reklamsiz", "sezon_bileti",
         "paket_baslangic", "paket_hizli", "paket_patron", "elmas_100", "elmas_550", "elmas_1200", "elmas_3000");
     /** Tüketilmeyen (bir kez alınıp kalıcı olan) ürünler. */
     private static final Set<String> KALICI = Collections.singleton("reklamsiz");
@@ -100,8 +100,22 @@ public class Gelir implements PurchasesUpdatedListener {
     // ---------- Oyuncu sayacı (yönetim paneli) ----------
     private static final Set<String> SUNUCULAR = new HashSet<>(Arrays.asList(
         "firestore.googleapis.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com"));
-    private final java.util.concurrent.ExecutorService ag = java.util.concurrent.Executors.newSingleThreadExecutor();
-    /** Sayfanın kendi internet erişimi kapalıdır; yalnızca yukarıdaki Google adreslerine istek gönderilir. */
+    static { // Oyun sunucusunun adresi: app/build.gradle > OYUN_SUNUCUSU
+        try { if (!BuildConfig.SUNUCU.isEmpty()) SUNUCULAR.add(new java.net.URL(BuildConfig.SUNUCU).getHost()); } catch (java.net.MalformedURLException ignored) {}
+    }
+    volatile String gelenKod;
+    @JavascriptInterface public String kod() { String k = gelenKod; gelenKod = null; return k == null ? "" : k; }
+    @JavascriptInterface public String sunucu() { return BuildConfig.SUNUCU; }
+    @JavascriptInterface public void paylas(String metin) {
+        a.runOnUiThread(() -> a.startActivity(android.content.Intent.createChooser(new android.content.Intent(android.content.Intent.ACTION_SEND)
+            .setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, metin), null)));
+    }
+    @JavascriptInterface public void kopyala(String metin) {
+        a.runOnUiThread(() -> ((android.content.ClipboardManager) a.getSystemService(android.content.Context.CLIPBOARD_SERVICE))
+            .setPrimaryClip(android.content.ClipData.newPlainText("kurabiye", metin)));
+    }
+    private final java.util.concurrent.ExecutorService ag = java.util.concurrent.Executors.newFixedThreadPool(3);
+    /** Sayfanın kendi internet erişimi kapalıdır; yalnızca yukarıdaki adreslere istek gönderilir. */
     @JavascriptInterface public void istek(int no, String yontem, String adres, String govde, String jeton) {
         ag.execute(() -> {
             int durum = 0; String cevap = "";
@@ -189,6 +203,7 @@ public class Gelir implements PurchasesUpdatedListener {
     private void isle(Purchase p) {
         if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED || !islenen.add(p.getPurchaseToken())) return;
         String id = p.getProducts().get(0);
+        try { js("fis", new JSONObject().put("urun", id).put("token", p.getPurchaseToken()).toString(), true); } catch (org.json.JSONException ignored) {}
         if (KALICI.contains(id)) {
             js("alindi", id, true);
             if (!p.isAcknowledged()) play.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder()

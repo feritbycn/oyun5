@@ -28,7 +28,21 @@ public class MainActivity extends Activity {
         });
         gelir = new Gelir(this, web);
         web.addJavascriptInterface(gelir, "AndroidGelir"); // yalnızca uygulamanın içindeki sayfa yüklenir
+        baglanti(getIntent());
         web.loadUrl("file:///android_asset/index.html");
+    }
+    /** kurabiye://ekle/PK-123456 bağlantısıyla açıldıysa kodu oyuna iletir. */
+    private void baglanti(android.content.Intent i) {
+        android.net.Uri u = i == null ? null : i.getData();
+        String k = u == null ? null : u.getLastPathSegment();
+        if (k != null && k.matches("PK-\\d{6}")) gelir.gelenKod = k;
+    }
+    @Override protected void onNewIntent(android.content.Intent i) {
+        super.onNewIntent(i); baglanti(i);
+        if (gelir.gelenKod != null) web.evaluateJavascript("window.kodGeldi&&kodGeldi()", null);
+    }
+    @Override public void onBackPressed() {
+        web.evaluateJavascript("window.geriTusu?geriTusu():false", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
     }
     @Override public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);

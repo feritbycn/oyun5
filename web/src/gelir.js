@@ -1,12 +1,16 @@
 // Reklam ve satın alma köprüsü.
 // Android: MainActivity içindeki `AndroidGelir` (AdMob + Play Billing). Tarayıcı: örnek reklam ve ücretsiz deneme satın alımı.
 import {L} from './i18n.js'
-const A=window.AndroidGelir,$=q=>document.querySelector(q);let bek=null,alim=null
+const A=window.AndroidGelir,$=q=>document.querySelector(q);let bek=null,alim=null,fisler={},sun=null
+export const fisDinle=a=>{sun=a}
+// Google fişi önce sunucuda doğrulanır; sunucu yoksa ya da yanıt vermezse Play'in imzalı yanıtına güvenilir
+async function teslim(id){const t=fisler[id];if(sun?.url&&sun.h.jeton&&t){const r=await sun.iste('fis',{urun:id,token:t});if(r.durum==='gecersiz'||r.durum==='baskasinin'&&id!=='reklamsiz'){alim(id,false);return}}alim(id,true)}
 export const fiyatlar={},android=!!A
 window.gelirCevap=(tur,veri,ok)=>{ // Android buradan cevap verir
   if(tur==='reklam'){const f=bek;bek=null;f&&f(!!ok)}
   if(tur==='fiyat')Object.assign(fiyatlar,JSON.parse(veri))
-  if(tur==='alindi')alim&&alim(veri,true)
+  if(tur==='fis'){const f=JSON.parse(veri);fisler[f.urun]=f.token}
+  if(tur==='alindi')alim&&teslim(veri)
   if(tur==='iptal')alim&&alim(veri,false)
   if(tur==='deneme')denemeAl(veri)}
 export const alimDinle=f=>{alim=f;A?.hazir()}

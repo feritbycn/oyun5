@@ -16,6 +16,7 @@ function make(kind,id){
   if(kind==='combo'){const g=W.avatar(id);animate(g,.001,0,false,0);g.rotation.y=.35;return g}
   if(kind==='hat'){const k=new Kit();if(id==='yok')k.tor('gloss','#c9bda9',.2,.03,0,0,0).box('gloss','#c9bda9',.4,.05,.05,0,0,0,{rz:.785,r:.02});else W.hat(k,id);const g=k.build();g.rotation.y=.5;return g}
   if(kind==='shoe'){const k=new Kit();W.shoe(k,id,-.12,0,0);W.shoe(k,id,.12,0,.06);const g=k.build();g.rotation.y=.75;return g}
+  if(kind==='gozluk'||kind==='aks'){const k=new Kit();if(kind==='gozluk'||id==='yok'){if(id==='yok')k.tor('gloss','#c9bda9',.2,.03,0,0,0).box('gloss','#c9bda9',.4,.05,.05,0,0,0,{rz:.785,r:.02});else{W.gozluk(k,id,0)}const g=k.build();g.rotation.y=.4;return g}const g=W.avatar({char:'usta',outfit:'klasik',hat:'yok',shoe:'siyah',aks:id});animate(g,.001,0,false,0);g.rotation.y=/saat/.test(id)?-1.05:.15;return g}
   if(kind==='food'){const m=new THREE.Mesh(FOOD[id](),id===6?M.metal:id?M.icing:M.food);m.castShadow=m.receiveShadow=true;const g=new THREE.Group();g.add(m);return g}
   if(kind==='mal'){const g=Mal.ciz(id[0],id[1],id[2]);g.rotation.y=-.62;const q=new THREE.Group();q.add(g);return q}
   if(kind==='hazir')return id
