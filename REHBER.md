@@ -83,12 +83,55 @@ Oyuncu bilgisi anonimdir (rastgele ad, bölüm, para, reklam sayısı). Yine de 
 4. `npm run gorsel` ve `npm run build`.
 
 ### Yeni dil
-`i18n.js` içinde `DILLER` ve `DILAD` listelerine ekle, her satıra bir metin daha yaz.
+Oyun 8 dilde: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Portekizce, Rusça, Arapça. Metinler `web/src/i18n.js` ve `web/src/metin.js` (ilk üç dil) ile `web/src/diller1.js` ve `web/src/diller2.js` (diğer beş dil) dosyalarındadır. Yeni dil için `i18n.js` başındaki `DILLER` ve `DILAD` listesine ekle, her satıra bir sütun daha yaz. Çevirileri yayından önce o dili bilen birine okutman iyi olur.
 
 ### Yeni baloncuk yazısı
 `i18n.js` içindeki `B` bölümü: `bekler`, `bos` (vitrin boş), `kizgin`, `mutlu`, `vip`.
 
-## 5. Sıradaki önerilerim
+## 5. Sürüm 4.0: Patronlar Arenası, mal varlığı ve arkadaşlar
+
+### Oyun sunucusunu kurmak (bir kez)
+Arena, sıralama, arkadaşlar, bulut yedek ve satın alma doğrulaması kendi sunucunda çalışır. Kurulana kadar kariyer, mal varlığı, kozmetik ve antrenman internetsiz çalışır; çevrimiçi düğmeler "sunucu henüz bağlı değil" yazar.
+
+1. Ubuntu yüklü VPS'ine bağlan ve şunları çalıştır:
+   ```
+   git clone https://github.com/feritbycn/oyun5 && cd oyun5
+   sudo bash server/kur.sh
+   ```
+2. Ekranda çıkan `https://…` adresini `app/build.gradle` içindeki `OYUN_SUNUCUSU` satırına yaz. GitHub yeni APK'yı kendisi derler.
+3. Aynı ekrandaki yönetim adresine ilk parolayla gir ve parolanı değiştir.
+4. Güncelleme için VPS'te `git pull` yapıp aynı komutu tekrar çalıştır; veriler silinmez.
+
+Sunucunun verisi `veri/kurabiye.db` dosyasıdır, her gün otomatik yedeklenir.
+
+### Satın almaları sunucuda doğrulamak
+Google Cloud'da bir servis hesabı aç, Play Console'da bu hesaba "Finansal verileri görüntüleme" izni ver, JSON anahtarını sunucuda `veri/google.json` olarak kaydet. Dosya yokken satın alma yalnızca Google Play'in telefondaki onayıyla teslim edilir. Play Console'a yeni ürün olarak `sezon_bileti` ekle (tek seferlik ürün).
+
+### Yönetim panelinden değiştirebildiklerin
+Oyuncular, yapay zekâ rakipleri, maçlar, raporlar, arkadaşlıklar, şüpheli kayıtlar, satışlar, haftalık ödüller, lig puanları, mal varlığı fiyatları, mağaza indirimi ve reklam süreleri. "Özellikleri aç / kapat" bölümünden arkadaşlık, arena, sıralama ya da mal varlığını tek tek kapatabilirsin; kayıtlar silinmez.
+
+### Reklam kuralı
+- Zorunlu reklam oyun açıldıktan 4 dakika sonra, ardından her 3,5 dakikada bir gelir; 5 saniye önceden haber verir. Maçta ve menüde hiç gelmez.
+- `reklamsiz` satın alınca yalnızca zorunlu reklam kalkar. Ödüllü reklamlar isteyene açık kalır.
+- Süreler sunucu kuruluysa panelden, değilse `web/src/config.js` dosyasından değişir.
+
+### Dosyalar
+| Dosya | İş |
+|---|---|
+| `web/src/patron.js`, `patron.css` | Ana menü ve bütün yeni ekranlar |
+| `web/src/arena.js`, `server/kural.mjs` | Maç kaydı ve puan kuralları (oyun ile sunucu aynı kuralı kullanır) |
+| `web/src/mal.js`, `server/varlik.mjs` | 17 mal varlığının 3D modelleri ve fiyatları |
+| `web/src/kozmetik.js` | Çerçeve, isim efekti, kaplama, tema, başarı, sezon |
+| `web/src/config.js` > `OZELLIK` | Bölümleri oyundan tamamen kaldırmak için aç/kapat |
+| `server/` | Sunucu, yönetim paneli, 15 otomatik test (`npm test`) |
+
+### Beğenmezsen eskiye dönmek
+Bana **"BEĞENMEDİM, ESKİYE GERİ AL"** yazman yeterli. Güncellemeden önceki oyun `kurabiye-3.4-yedek` etiketinde ve `yedek/kurabiye-3.4` dalında duruyor. Denendi: 3.4 aynı para, bölüm, çalışan ve reklamsız hakkıyla açılıyor. 4.0'da aldığın ev, araba ve kozmetikler ayrı kayıtta saklanır, yeniden 4.0'a geçersen geri gelir. Dönüş sürümünün `versionCode` değeri 9'dan büyük olmalı.
+
+### Google Play veri formu
+Oyun artık sunucuda takma ad, isteğe bağlı ülke, ilerleme yedeği ve maç geçmişi tutuyor. Play Console'daki Veri güvenliği formunda bunları belirt ve hesabını silmek isteyenler için bir iletişim adresi göster.
+
+## 6. Sıradaki önerilerim
 
 Bunlar henüz oyunda yok. Etkisine göre sıraladım.
 

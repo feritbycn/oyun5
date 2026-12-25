@@ -42,4 +42,4 @@ else
   mkdir -p /etc/caddy/siteler; printf '%s {\n\treverse_proxy 127.0.0.1:%s\n}\n' "$ALAN" "$PORT" > /etc/caddy/siteler/kurabiye; grep -q 'siteler/' /etc/caddy/Caddyfile || printf '\nimport /etc/caddy/siteler/*\n' >> /etc/caddy/Caddyfile; systemctl reload caddy
 fi
 echo; echo "Oyun sunucusu : https://$ALAN"; echo "Yönetim       : https://$ALAN/yonetim"; [ -f "$HEDEF/veri/ILK-PAROLA.txt" ] && echo "İlk parola     : $(cat "$HEDEF/veri/ILK-PAROLA.txt")"
-echo "Bu adresi web/src/config.js > SUNUCU ve app/build.gradle > SUNUCU satırlarına yaz."
+echo "Son adım: app/build.gradle içindeki OYUN_SUNUCUSU satırına https://$ALAN yaz ve APK'yı yeniden derle."
